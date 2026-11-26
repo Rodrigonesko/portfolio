@@ -1,0 +1,1331 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light" data-perfil="pro" data-cena="oceano">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rodrigo Onesko Dias | Desenvolvedor full stack</title>
+<meta name="description" content="Rodrigo Onesko Dias, desenvolvedor full stack (JavaScript e TypeScript) e administrador de TI na LPL Seguros.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>
+  // aplica o tema salvo antes de pintar, para não piscar
+  (function () {
+    var t = null; try { t = localStorage.getItem('tema'); } catch (e) {}
+    if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.dataset.theme = t;
+    // perfil: ?perfil=pessoal no link tem prioridade; depois a última escolha; padrão profissional
+    var p = new URLSearchParams(location.search).get('perfil');
+    if (p !== 'pessoal' && p !== 'pro') { p = null; try { p = localStorage.getItem('perfil'); } catch (e) {} }
+    document.documentElement.dataset.perfil = p === 'pessoal' ? 'pessoal' : 'pro';
+    // tema visual (cena do fundo + paleta); padrão: oceano
+    var c = null; try { c = localStorage.getItem('cena'); } catch (e) {}
+    document.documentElement.dataset.cena = ['oceano', 'dossel', 'matcha'].includes(c) ? c : 'oceano';
+  })();
+</script>
+<style>
+  :root {
+    --paper: #f6f8fb;
+    --panel: rgba(255, 255, 255, 0.82);
+    --panel-solid: #ffffff;
+    --ink: #172033;
+    --ink-soft: #4d5870;
+    --ink-faint: #667087;
+    --line: #e3e8f0;
+    --grid: rgba(23, 32, 51, 0.055);
+    --glyph: 23, 32, 51;
+    --signal: #56702b; /* matcha */
+    --signal-rgb: 86, 112, 43;
+    --live: #6f8f35;
+    --shadow: 0 1px 0 rgba(23, 32, 51, 0.04), 0 12px 32px -18px rgba(23, 32, 51, 0.28);
+
+    --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+
+    /* escala tipográfica (razão ~1.25) */
+    --t-sm: 0.875rem;
+    --t-base: 1.0625rem;
+    --t-md: 1.3125rem;
+    --t-lg: 1.75rem;
+    --t-xl: clamp(2.25rem, 1.4rem + 3.6vw, 4rem);
+  }
+  [data-theme="dark"] {
+    --paper: #141414; /* cinza quase preto, neutro */
+    --panel: rgba(30, 30, 30, 0.86);
+    --panel-solid: #1d1d1d;
+    --ink: #ececea;
+    --ink-soft: #aeaeab;
+    --ink-faint: #8c8c89;
+    --line: #2d2d2d;
+    --grid: rgba(255, 255, 255, 0.045);
+    --glyph: 232, 232, 228;
+    --signal: #a9c47f; /* matcha */
+    --signal-rgb: 169, 196, 127;
+    --live: #a9c47f;
+    --shadow: 0 1px 0 rgba(0, 0, 0, 0.25), 0 16px 40px -20px rgba(0, 0, 0, 0.8);
+  }
+  /* ======== temas ========
+     Cada tema (data-cena) define a paleta e o que vive no fundo.
+     Matcha usa os valores acima; os outros temas sobrescrevem abaixo. */
+
+  /* Matcha, perfil pessoal: ameixa */
+  [data-perfil="pessoal"] { --signal: #7e4a8f; --signal-rgb: 126, 74, 143; }
+  [data-theme="dark"][data-perfil="pessoal"] { --signal: #c9a2d8; --signal-rgb: 201, 162, 216; }
+
+  /* Oceano: verde-água sobre azul-petróleo */
+  [data-cena="oceano"] {
+    --paper: #f3f7f7;
+    --panel: rgba(255, 255, 255, 0.82);
+    --panel-solid: #ffffff;
+    --ink: #13252a;
+    --ink-soft: #46606a;
+    --ink-faint: #526a72;
+    --line: #dbe6e6;
+    --grid: rgba(19, 37, 42, 0.055);
+    --glyph: 19, 37, 42;
+    --signal: #1a6b69;
+    --signal-rgb: 31, 122, 120;
+    --live: #1f7a78;
+    --shadow: 0 1px 0 rgba(19, 37, 42, 0.04), 0 12px 32px -18px rgba(19, 37, 42, 0.28);
+  }
+  [data-cena="oceano"][data-theme="dark"] {
+    --paper: #0c1619;
+    --panel: rgba(19, 34, 38, 0.86);
+    --panel-solid: #132226;
+    --ink: #e4eff0;
+    --ink-soft: #a3b8bb;
+    --ink-faint: #7f979b;
+    --line: #1f3236;
+    --grid: rgba(200, 240, 240, 0.045);
+    --glyph: 214, 236, 236;
+    --signal: #6fd1c9;
+    --signal-rgb: 111, 209, 201;
+    --live: #6fd1c9;
+    --shadow: 0 1px 0 rgba(0, 0, 0, 0.25), 0 16px 40px -20px rgba(0, 0, 0, 0.8);
+  }
+  /* Oceano, perfil pessoal: coral */
+  [data-cena="oceano"][data-perfil="pessoal"] { --signal: #b0485a; --signal-rgb: 176, 72, 90; }
+  [data-cena="oceano"][data-theme="dark"][data-perfil="pessoal"] { --signal: #f0968f; --signal-rgb: 240, 150, 143; }
+
+  [data-cena="dossel"] {
+    color-scheme: light;
+    --paper: #edf1e5;
+    --panel: rgba(249,251,241,.93);
+    --panel-solid: #f9fbf1;
+    --ink: #193a33;
+    --ink-soft: #405c50;
+    --ink-faint: #526958;
+    --line: #bfcebc;
+    --glyph: 39,78,60;
+    --grid: rgba(39,78,60,.08);
+    --signal: #246449;
+    --signal-rgb: 36,100,73;
+    --live: #49763c;
+    --shadow: 0 10px 30px -24px #2f553d;
+  }
+  [data-cena="dossel"][data-theme="dark"] {
+    color-scheme: dark;
+    --paper: #102421;
+    --panel: rgba(24,47,40,.95);
+    --panel-solid: #182f28;
+    --ink: #edf1da;
+    --ink-soft: #becfba;
+    --ink-faint: #a1b69f;
+    --line: #385247;
+    --glyph: 165,199,162;
+    --grid: rgba(165,199,162,.09);
+    --signal: #b2d69c;
+    --signal-rgb: 178,214,156;
+    --live: #bbd788;
+    --shadow: 0 12px 30px -22px #061914;
+  }
+  [data-cena="dossel"][data-perfil="pessoal"] { --signal: #934822; --signal-rgb: 147,72,34; }
+  [data-cena="dossel"][data-perfil="pessoal"][data-theme="dark"] { --signal: #efb578; --signal-rgb: 239,181,120; }
+  .amostra.dossel { background: linear-gradient(140deg, #c7d8a6 38%, #e8a050 38% 55%, #215041 55%); }
+  @media (max-width: 720px) {
+    [data-cena="dossel"] .hero { pointer-events: none; }
+    [data-cena="dossel"] .hero > * { pointer-events: auto; }
+    [data-cena="dossel"] .hero .foto { margin-bottom: 78px; }
+  }
+
+  /* textos que só existem em um tema */
+  :root:not([data-cena="dossel"]) [data-cena-so="dossel"],
+  :root:not([data-cena="oceano"]) [data-cena-so="oceano"],
+  :root:not([data-cena="matcha"]) [data-cena-so="matcha"] { display: none !important; }
+
+  /* dicas de clique que só valem com a animação rodando, e o aviso de pausa */
+  [data-pausado] [data-so-animando],
+  :root:not([data-pausado]) [data-so-pausado] { display: none; }
+  @media (prefers-reduced-motion: reduce) { [data-so-animando], [data-so-pausado] { display: none; } }
+
+  [data-perfil="pro"] [data-so="pessoal"],
+  [data-perfil="pessoal"] [data-so="pro"] { display: none !important; }
+
+  /* seletor de perfil */
+  .perfis {
+    display: inline-grid; grid-template-columns: 1fr 1fr;
+    position: relative;
+    padding: 4px;
+    margin: var(--perfis-topo) 0 0;
+    --perfis-topo: 28px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--panel-solid);
+    box-shadow: var(--shadow);
+  }
+  .perfis::before {
+    content: ""; position: absolute; top: 4px; bottom: 4px; left: 4px;
+    width: calc(50% - 4px);
+    border-radius: 8px;
+    background: rgba(var(--signal-rgb), .12);
+    border: 1px solid rgba(var(--signal-rgb), .35);
+    transition: transform .28s cubic-bezier(.3, .7, .2, 1), background-color .28s, border-color .28s;
+  }
+  [data-perfil="pessoal"] .perfis::before { transform: translateX(100%); }
+  .perfis button {
+    position: relative;
+    font: 600 var(--t-sm)/1 var(--display);
+    color: var(--ink-soft);
+    background: none; border: 0;
+    padding: 9px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: color .2s;
+  }
+  .perfis button[aria-pressed="true"] { color: var(--signal); }
+  .perfis button:hover { color: var(--ink); }
+  .perfis button[aria-pressed="true"]:hover { color: var(--signal); }
+
+  main.trocando { opacity: 0; transform: translateY(4px); }
+  main { transition: opacity .18s ease, transform .18s ease; }
+  @media (prefers-reduced-motion: reduce) {
+    main, .perfis::before, .perfis button { transition: none; }
+    main.trocando { transform: none; }
+  }
+
+  /* interesses (perfil pessoal) */
+  .interesses { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  .interesse { padding: 22px 24px; display: grid; grid-template-columns: 22px 1fr; gap: 4px 12px; align-items: start; }
+  /* aqui o ícone fica solto ao lado do título, sem caixa: as caixas são reservadas aos nós do diagrama */
+  .interesse .no { width: 22px; height: 22px; margin: 2px 0 0; border: 0; background: none; border-radius: 0; }
+  .interesse .no svg { width: 20px; height: 20px; }
+  .interesse h3 { margin: 0; font-size: var(--t-base); font-weight: 650; line-height: 1.35; }
+  .interesse p { grid-column: 2; }
+
+  /* mapa de calor do GitHub */
+  .calor { padding: 24px 28px; }
+  .calor-topo { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; margin-bottom: 18px; }
+  .calor-topo h2 { font-size: var(--t-md); font-variation-settings: "opsz" 24; margin: 0; }
+  .calor-topo a { font-size: var(--t-sm); font-weight: 500; text-underline-offset: 3px; text-decoration-color: var(--ink-faint); }
+  .calor-rolagem { overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin; }
+  .calor-rolagem:focus-visible { outline: 2px solid var(--signal); outline-offset: 4px; border-radius: 6px; }
+  .calor { --c: 11px; --g: 3px; }
+  .calor-meses {
+    display: grid; grid-auto-flow: column; grid-auto-columns: var(--c); column-gap: var(--g);
+    font-size: 0.75rem; color: var(--ink-faint); height: 18px; width: max-content;
+  }
+  .calor-meses span { white-space: nowrap; }
+  .calor-grade {
+    display: grid; grid-template-rows: repeat(7, var(--c)); grid-auto-flow: column; grid-auto-columns: var(--c);
+    gap: var(--g); width: max-content; min-height: calc(7 * var(--c) + 6 * var(--g));
+  }
+  .calor-grade:empty { display: flex; align-items: center; width: 100%; }
+  .calor-grade:empty::before { content: "Carregando contribuições…"; color: var(--ink-soft); font-size: var(--t-sm); }
+  .calor-grade i, .calor-legenda i { display: block; width: var(--c); height: var(--c); border-radius: 2px; background: var(--grid); outline: 1px solid rgba(var(--glyph), .05); outline-offset: -1px; }
+  .calor-grade i[data-n="1"], .calor-legenda i[data-n="1"] { background: rgba(var(--signal-rgb), .28); }
+  .calor-grade i[data-n="2"], .calor-legenda i[data-n="2"] { background: rgba(var(--signal-rgb), .5); }
+  .calor-grade i[data-n="3"], .calor-legenda i[data-n="3"] { background: rgba(var(--signal-rgb), .74); }
+  .calor-grade i[data-n="4"], .calor-legenda i[data-n="4"] { background: var(--signal); }
+  .calor-grade i.vazio { visibility: hidden; }
+  .calor-legenda { display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-top: 10px; font-size: 0.75rem; color: var(--ink-faint); }
+  .calor-legenda i { margin: 0 1px; width: 11px; height: 11px; }
+  .calor-erro { margin: 12px 0 0; color: var(--ink-soft); font-size: var(--t-sm); }
+
+  /* formação */
+  .formacao { padding: 8px 36px 24px; }
+  .curso { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 16px; flex-wrap: wrap; padding: 18px 0; border-bottom: 1px solid var(--line); }
+  .curso h3, .certificacoes h3 { margin: 0; font-size: var(--t-md); font-weight: 650; font-variation-settings: "opsz" 24; line-height: 1.3; }
+  .curso p { margin: 2px 0 0; color: var(--ink-soft); }
+  .curso time { color: var(--ink-faint); font-size: var(--t-sm); font-variant-numeric: tabular-nums; }
+  .certificacoes { padding-top: 18px; }
+  .certificacoes h3 { font-size: var(--t-base); margin-bottom: 12px; }
+  .certificacoes .tags { margin: 0; }
+  .interesse p { margin: 0; color: var(--ink-soft); }
+
+  * { box-sizing: border-box; }
+  h1, h2, h3 { text-wrap: balance; }
+  p, li, dd, .ponte span { text-wrap: pretty; }
+  [hidden] { display: none !important; }
+  html { scroll-behavior: smooth; scroll-padding-top: 96px; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--display);
+    font-size: var(--t-base);
+    line-height: 1.55;
+    font-variation-settings: "opsz" 14;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color .3s, color .3s;
+  }
+
+  #fundo {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    display: block;
+    z-index: 0;
+  }
+
+  a { color: inherit; }
+  a:focus-visible, button:focus-visible {
+    outline: 2px solid var(--signal);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  .pular {
+    position: absolute; left: 16px; top: -60px; z-index: 50;
+    background: var(--ink); color: var(--paper); padding: 8px 14px; border-radius: 8px;
+  }
+  .pular:focus { top: 16px; }
+
+  /* ---------- navegação ---------- */
+  .topo {
+    position: fixed; top: 16px; left: 0; right: 0; z-index: 20;
+    display: flex; justify-content: center; pointer-events: none;
+  }
+  .pilula {
+    pointer-events: auto;
+    display: flex; align-items: center; gap: 2px;
+    padding: 5px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: var(--shadow);
+  }
+  .pilula a {
+    text-decoration: none;
+    font-size: var(--t-sm);
+    font-weight: 500;
+    padding: 7px 14px;
+    border-radius: 999px;
+    color: var(--ink-soft);
+  }
+  .faixa { display: contents; }
+  .pilula a:hover { color: var(--ink); background: var(--grid); }
+  .pilula a[aria-current="true"] { color: var(--ink); background: var(--grid); }
+  /* "a.contato-btn" empata com a regra da seção atual e vence por vir depois: o botão não perde o preenchimento */
+  .pilula a.contato-btn { background: var(--ink); color: var(--paper); }
+  .pilula a.contato-btn:hover { background: var(--ink); color: var(--paper); opacity: .88; }
+  .pilula a.contato-btn[aria-current="true"] { text-decoration: underline 2px; text-underline-offset: 5px; }
+
+  .controles {
+    position: fixed; top: 20px; right: 20px; z-index: 21;
+    display: flex; gap: 6px;
+  }
+  .controles button {
+    font: 500 var(--t-sm)/1 var(--display);
+    color: var(--ink-soft);
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 8px 12px;
+    display: inline-flex; align-items: center; gap: 6px;
+    cursor: pointer;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  .controles button:hover { color: var(--ink); }
+  .controles svg { width: 15px; height: 15px; }
+
+  /* seletor de tema */
+  .seletor-cena { position: relative; }
+  .amostra {
+    width: 14px; height: 14px; border-radius: 50%; flex: none;
+    box-shadow: inset 0 0 0 1px rgba(var(--glyph), .18);
+  }
+  .amostra.atual { background: linear-gradient(135deg, var(--signal) 50%, var(--paper) 50%); }
+  .amostra.oceano { background: linear-gradient(135deg, #6fd1c9 50%, #0c1619 50%); }
+  .amostra.matcha { background: linear-gradient(135deg, #a9c47f 50%, #141414 50%); }
+  .cena-menu {
+    position: absolute; right: 0; top: calc(100% + 8px);
+    width: 270px; padding: 6px;
+    background: var(--panel-solid);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    display: grid; gap: 2px;
+  }
+  .cena-menu button {
+    display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: center;
+    width: 100%; text-align: left;
+    padding: 10px 12px;
+    border: 1px solid transparent; border-radius: 10px;
+    background: none; color: var(--ink);
+    font: inherit; cursor: pointer;
+    backdrop-filter: none;
+  }
+  .cena-menu .amostra { width: 22px; height: 22px; }
+  .cena-menu strong { display: block; font-weight: 650; font-size: var(--t-sm); }
+  .cena-menu small { display: block; color: var(--ink-soft); font-size: 0.8125rem; line-height: 1.35; }
+  .cena-menu button:hover { background: var(--grid); }
+  .cena-menu button[aria-checked="true"] { border-color: rgba(var(--signal-rgb), .45); background: rgba(var(--signal-rgb), .08); }
+
+  /* ---------- estrutura ---------- */
+  main {
+    position: relative; z-index: 1;
+    width: min(880px, calc(100% - 32px));
+    margin: 0 auto;
+    padding: 120px 0 48px;
+    pointer-events: none; /* deixa o cursor alcançar o oceano entre os painéis */
+  }
+  main > * { pointer-events: auto; }
+
+  .painel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    box-shadow: var(--shadow);
+  }
+
+  section + section { margin-top: 96px; }
+
+  h2 {
+    font-size: var(--t-lg);
+    font-weight: 650;
+    font-variation-settings: "opsz" 48, "wdth" 90;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+    margin: 0 0 8px;
+  }
+  .sub {
+    color: var(--ink-soft);
+    margin: 0 0 28px;
+    max-width: 58ch;
+  }
+  .cabeca { width: fit-content; max-width: 100%; margin-bottom: 28px; }
+  .cabeca .sub { margin-bottom: 0; }
+
+  /* proteção de leitura: um véu da cor do papel, de bordas suaves, entre a cena e o texto solto.
+     Os blocos não criam contexto de empilhamento: assim todo véu fica atrás de todo o texto, mesmo quando alcança o vizinho. */
+  .cabeca, .hero-cabecalho, .hero-detalhes, footer p { position: relative; }
+  :root :is(.cabeca, .hero-cabecalho, .hero-detalhes, footer p)::before {
+    content: ""; position: absolute; inset: -18px -26px; z-index: -1;
+    background: var(--paper); opacity: .9;
+    border-radius: 32px; filter: blur(14px);
+    pointer-events: none;
+  }
+
+  /* ---------- hero ---------- */
+  .hero { padding: 24px 0 0; display: grid; grid-template-columns: 148px 1fr; gap: 32px; align-items: start; }
+  /* o texto do hero fica direto sobre o oceano; um halo da cor do papel garante a leitura */
+  .hero .nome, .hero .cargo, .hero .prova, .hero .bio, .hero .status { text-shadow: 0 0 2px var(--paper), 0 0 8px var(--paper), 0 0 14px var(--paper); }
+  .foto {
+    width: 148px; aspect-ratio: 1; border-radius: 14px;
+    border: 1px solid var(--line);
+    background:
+      linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 14.8px 14.8px,
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 14.8px 14.8px,
+      var(--panel-solid);
+    display: grid; place-items: center;
+    font: 500 2.5rem/1 var(--mono);
+    color: var(--signal);
+    overflow: hidden;
+  }
+  .foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  .nome {
+    font-size: var(--t-xl);
+    font-weight: 720;
+    font-variation-settings: "opsz" 96, "wdth" 78;
+    letter-spacing: -0.03em;
+    line-height: 0.95;
+    margin: 0 0 14px;
+  }
+  .cargo {
+    margin: 0 0 18px;
+    font-size: var(--t-md);
+    color: var(--ink-soft);
+    font-variation-settings: "opsz" 24;
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+  .cargo strong { color: var(--ink); font-weight: 600; }
+  .cargo[data-so="pro"] { color: var(--ink); font-weight: 600; margin-bottom: 10px; }
+  .prova { margin: 0 0 24px; max-width: 54ch; color: var(--ink); text-wrap: pretty; }
+  .prova strong { font-weight: 650; }
+  .status {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: var(--t-sm); color: var(--ink-soft);
+    margin-bottom: 20px;
+  }
+  .status::before {
+    content: ""; width: 8px; height: 8px; border-radius: 50%;
+    background: var(--live);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--live) 18%, transparent);
+  }
+  [data-so="pessoal"] > .status::before { content: none; } /* o ponto indica disponibilidade; a cidade não precisa */
+  .bio { margin: 0 0 24px; max-width: 60ch; color: var(--ink); }
+  [data-so="pro"] > .bio { color: var(--ink-soft); }
+
+  .redes { display: flex; flex-wrap: wrap; gap: 8px; }
+  .redes a {
+    display: inline-flex; align-items: center; gap: 8px;
+    text-decoration: none;
+    font-size: var(--t-sm); font-weight: 500;
+    padding: 8px 14px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--panel-solid);
+  }
+  .redes a:hover { border-color: var(--ink-faint); }
+  .redes svg { width: 16px; height: 16px; }
+
+  /* produto — código — operação */
+  .ponte {
+    grid-column: 1 / -1;
+    margin-top: 16px;
+    padding: 24px 28px 28px;
+  }
+  .ponte p { margin: 0 0 16px; color: var(--ink-soft); font-size: var(--t-sm); }
+  .ponte ol {
+    list-style: none; margin: 0; padding: 0;
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    position: relative;
+  }
+  .ponte ol::before {
+    content: ""; position: absolute; left: 16.66%; right: 16.66%; top: 22px; height: 2px;
+    background: repeating-linear-gradient(90deg, var(--signal) 0 6px, transparent 6px 12px);
+    opacity: .55;
+  }
+  .ponte li { text-align: center; position: relative; padding: 0 8px; }
+  .no {
+    width: 44px; height: 44px; margin: 0 auto 12px;
+    border-radius: 12px;
+    border: 1.5px solid var(--signal);
+    background: var(--panel-solid);
+    display: grid; place-items: center;
+    color: var(--signal);
+    position: relative;
+  }
+  .no svg { width: 20px; height: 20px; }
+  .ponte strong { display: block; font-weight: 650; font-size: var(--t-base); }
+  .ponte span { display: block; color: var(--ink-soft); font-size: var(--t-sm); line-height: 1.4; max-width: 24ch; margin: 2px auto 0; }
+
+  /* ---------- experiência ---------- */
+  .linha { padding: 32px 36px; }
+  .linha ol { list-style: none; margin: 0; padding: 0; position: relative; }
+  .linha ol::before {
+    content: ""; position: absolute; left: 7px; top: 10px; bottom: 10px; width: 2px;
+    background: var(--line);
+  }
+  .item { position: relative; padding-left: 36px; }
+  .item + .item { margin-top: 32px; }
+  .item::before {
+    content: ""; position: absolute; left: 0; top: 7px;
+    width: 16px; height: 16px; border-radius: 50%;
+    background: var(--panel-solid);
+    border: 2px solid var(--ink-faint);
+  }
+  .item.atual::before { border-color: var(--signal); background: var(--signal); box-shadow: 0 0 0 4px rgba(var(--signal-rgb), .16); }
+  .item header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
+  .item h3 { margin: 0; font-size: var(--t-md); font-weight: 650; line-height: 1.3; font-variation-settings: "opsz" 24; }
+  .item time { color: var(--ink-faint); font-size: var(--t-sm); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .item .onde { margin: 2px 0 10px; color: var(--ink-soft); }
+  .item ul { margin: 0; padding-left: 18px; color: var(--ink); }
+  .item li + li { margin-top: 4px; }
+  .item li::marker { color: var(--ink-faint); }
+
+  /* ---------- projetos ---------- */
+  .projetos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  .projeto {
+    padding: 24px;
+    display: flex; flex-direction: column;
+    position: relative;
+  }
+  /* porta de conexão: o "pino" do cartão, ligado à rede */
+  .projeto::before {
+    content: ""; position: absolute; top: -6px; left: 28px;
+    width: 12px; height: 12px; border-radius: 3px;
+    background: var(--panel-solid);
+    border: 2px solid var(--signal);
+  }
+  .projeto.destaque { grid-column: 1 / -1; }
+  .projeto h3 { margin: 0 0 6px; font-size: var(--t-md); font-weight: 650; font-variation-settings: "opsz" 24; line-height: 1.25; }
+  .projeto p { margin: 0 0 18px; color: var(--ink-soft); max-width: 62ch; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 18px; padding: 0; list-style: none; }
+  .tags li {
+    font-size: 0.8125rem; font-weight: 500;
+    padding: 3px 10px; border-radius: 6px;
+    background: rgba(var(--signal-rgb), .09);
+    color: var(--signal);
+  }
+  .links { margin-top: auto; display: flex; gap: 16px; font-size: var(--t-sm); font-weight: 500; }
+  .links a { text-underline-offset: 3px; text-decoration-color: var(--ink-faint); }
+  .links a:hover { text-decoration-color: currentColor; }
+
+  /* ---------- stack ---------- */
+  .stack { padding: 8px 36px; }
+  .stack dl { margin: 0; }
+  .stack .grupo { display: grid; grid-template-columns: 180px 1fr; gap: 16px; padding: 18px 0; }
+  .stack .grupo + .grupo { border-top: 1px solid var(--line); }
+  .stack dt { font-weight: 650; }
+  .stack dd { margin: 0; color: var(--ink-soft); }
+
+  /* ---------- contato ---------- */
+  .contato { padding: 40px 36px; }
+  .contato h2 { font-size: clamp(1.75rem, 1.2rem + 2vw, 2.5rem); font-variation-settings: "opsz" 72, "wdth" 82; }
+  .contato .sub { margin-bottom: 24px; }
+  .email {
+    display: inline-block;
+    font-size: var(--t-md); font-weight: 600;
+    text-underline-offset: 5px; text-decoration-thickness: 2px;
+    text-decoration-color: var(--signal);
+    margin-bottom: 24px;
+  }
+
+  footer p { width: fit-content; max-width: 100%; margin: 0 auto; }
+  footer {
+    position: relative; z-index: 1;
+    text-align: center;
+    color: var(--ink-faint);
+    font-size: var(--t-sm);
+    /* espaço livre no fim para o jardim zen do Matcha aparecer sem nada por cima */
+    padding: 24px 16px 220px;
+    text-shadow: 0 0 2px var(--paper), 0 0 8px var(--paper);
+  }
+
+  [data-cena="oceano"] footer { padding-bottom: 96px; }
+
+  /* ---------- responsivo ---------- */
+  /* quando a margem lateral fica em 16px, o véu não pode passar dela (criaria rolagem horizontal) */
+  @media (max-width: 940px) {
+    :root :is(.cabeca, .hero-cabecalho, .hero-detalhes, footer p)::before { inset: -18px -16px; }
+  }
+  /* menu centralizado e botões com rótulo só cabem lado a lado a partir de ~1260px: abaixo disso, só ícones */
+  @media (max-width: 1260px) {
+    .controles { top: 18px; right: 16px; }
+    .controles .rotulo { display: none; }
+    .controles > button, .seletor-cena > button { min-width: 44px; min-height: 44px; justify-content: center; }
+  }
+  /* sem espaço ao lado do menu: os botões vão para a linha de baixo e rolam com a página, sem cobrir conteúdo */
+  @media (max-width: 880px) {
+    .controles { position: absolute; top: 80px; }
+    .seletor-cena .cena-menu { right: -50px; } /* alinha o menu com a borda direita do grupo */
+  }
+  /* alvos de 44px para dedo */
+  @media (pointer: coarse), (max-width: 720px) {
+    .pilula a, .perfis button, .redes a, .links a, .calor-topo a, .email { min-height: 44px; display: inline-flex; align-items: center; }
+    .perfis button { justify-content: center; }
+    .links a, .calor-topo a { min-width: 44px; }
+    .links { margin-bottom: -10px; }
+    .controles > button, .seletor-cena > button { min-width: 44px; min-height: 44px; justify-content: center; }
+  }
+  @media (max-width: 720px) {
+    /* todas as seções continuam no menu: elas deslizam numa faixa, e Contato fica fora dela, sempre à vista */
+    .topo { top: 12px; padding: 0 8px; }
+    .pilula { max-width: 100%; }
+    .faixa {
+      display: flex; gap: 2px; min-width: 0; position: relative;
+      overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain;
+      border-radius: 999px; padding-right: 20px;
+      -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 20px), transparent);
+      mask-image: linear-gradient(90deg, #000 calc(100% - 20px), transparent);
+    }
+    .faixa::-webkit-scrollbar { display: none; }
+    .pilula a { flex: none; padding: 0 12px; }
+    .faixa a:focus-visible { outline-offset: -2px; }
+    main { padding-top: 80px; }
+    .hero { grid-template-columns: 1fr; padding: 0 4px; gap: 18px; }
+    .ponte { padding: 22px; }
+    .foto { width: 44px; border-radius: 10px; font-size: 1rem; }
+    .linha, .stack, .contato, .formacao, .calor { padding-left: 22px; padding-right: 22px; }
+    .projetos { grid-template-columns: 1fr; }
+    .stack .grupo { grid-template-columns: 1fr; gap: 4px; }
+    .curso { flex-direction: column; align-items: flex-start; }
+    .interesses { grid-template-columns: 1fr; }
+    .ponte ol { grid-template-columns: 1fr; gap: 20px; }
+    .ponte ol::before { left: 22px; right: auto; top: 22px; bottom: 22px; width: 2px; height: auto;
+      background: repeating-linear-gradient(180deg, var(--signal) 0 6px, transparent 6px 12px); }
+    .ponte li { text-align: left; display: grid; grid-template-columns: 44px 1fr; column-gap: 14px; padding: 0; }
+    .no { margin: 0; grid-row: span 2; }
+    .ponte span { margin: 0; max-width: none; }
+    section + section { margin-top: 64px; }
+  }
+
+</style>
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+<canvas id="fundo" aria-hidden="true"></canvas>
+
+<div class="topo">
+  <nav class="pilula" aria-label="Seções">
+    <div class="faixa">
+      <a href="#sobre">Sobre</a>
+      <a href="#experiencia" data-so="pro">Experiência</a>
+      <a href="#projetos" data-so="pro">Projetos</a>
+      <a href="#stack" data-so="pro">Stack</a>
+      <a href="#formacao" data-so="pro">Formação</a>
+      <a href="#interesses" data-so="pessoal">Interesses</a>
+      <a href="#agora" data-so="pessoal">Agora</a>
+      <a href="#criacoes" data-so="pessoal">Criações</a>
+    </div>
+    <a href="#contato" class="contato-btn">Contato</a>
+  </nav>
+</div>
+
+<div class="controles">
+  <button type="button" id="pausar" title="Pausar animação do fundo">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path class="ico-pausa" d="M9 6v12M15 6v12"/><path class="ico-play" d="M8 5l11 7-11 7z" hidden/></svg>
+    <span class="rotulo">Pausar</span>
+  </button>
+  <div class="seletor-cena">
+    <button type="button" id="cena-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="cena-menu" title="Escolher tema">
+      <span class="amostra atual" aria-hidden="true"></span>
+      <span class="rotulo" id="cena-rotulo">Oceano</span>
+    </button>
+    <div class="cena-menu" id="cena-menu" role="menu" aria-label="Temas" hidden>
+      <button type="button" role="menuitemradio" aria-checked="false" data-cena-btn="oceano">
+        <span class="amostra oceano" aria-hidden="true"></span>
+        <span><strong>Oceano</strong><small>Cardumes e tubarões vistos de cima</small></span>
+      </button>
+      <button type="button" role="menuitemradio" aria-checked="false" data-cena-btn="dossel">
+        <span class="amostra dossel" aria-hidden="true"></span>
+        <span><strong>Dossel</strong><small>Tucano e bandos entre as copas</small></span>
+      </button>
+      <button type="button" role="menuitemradio" aria-checked="false" data-cena-btn="matcha">
+        <span class="amostra matcha" aria-hidden="true"></span>
+        <span><strong>Matcha</strong><small>Bambus, folhas caindo e jardim zen</small></span>
+      </button>
+    </div>
+  </div>
+  <button type="button" id="tema" title="Alternar tema">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    <span class="rotulo">Escuro</span>
+  </button>
+</div>
+
+<main id="conteudo">
+
+  <!-- ===================== SOBRE ===================== -->
+  <section id="sobre">
+    <div class="hero">
+      <div class="foto">
+        <!-- Para usar sua foto: coloque foto.jpg nesta pasta e troque "RO" por <img src="foto.jpg" alt="Rodrigo Onesko Dias"> -->
+        RO
+      </div>
+
+      <div class="hero-texto">
+        <div class="hero-cabecalho">
+          <h1 class="nome"><span>Rodrigo</span> <span>Onesko Dias</span></h1>
+
+          <p class="cargo" data-so="pro">Desenvolvedor full stack e administrador de TI.</p>
+          <p class="prova" data-so="pro">Na <strong>LPL Seguros</strong>, cuido da infraestrutura, dos acessos e dos sistemas internos, e transformo demandas do dia a dia em código.</p>
+          <p class="cargo" data-so="pessoal">Programador por profissão, <strong>curioso por hábito</strong>. Aqui fica o que eu faço quando não estou de plantão.</p>
+        </div>
+
+
+        <div class="hero-detalhes">
+          <div data-so="pro">
+            <div class="status">Disponível para conversar sobre vagas e projetos</div>
+            <p class="bio">Trabalho com JavaScript, TypeScript e integrações de comunicação. Gosto do ponto em que o código encontra a operação: onde uma integração precisa funcionar todo dia, para pessoas reais, sem ninguém perceber que ela existe.</p>
+          </div>
+
+          <!-- EDITAR: perfil pessoal -->
+          <div data-so="pessoal">
+            <div class="status">Morando em Cidade, Estado</div>
+            <p class="bio">Fora do trabalho eu continuo mexendo em coisas: monto projetos só para entender como funcionam, troco ideia sobre tecnologia e tento manter algum equilíbrio com o que não tem tela nenhuma. Esta é a versão menos formal de mim.</p>
+          </div>
+
+          <div class="redes" data-so="pro">
+            <!-- EDITAR: troque pelos seus links -->
+            <a href="https://github.com/Rodrigonesko" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.4-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+              GitHub
+            </a>
+            <a href="https://www.linkedin.com/in/SEU-USUARIO" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/></svg>
+              LinkedIn
+            </a>
+            <a href="#contato">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+              E-mail
+            </a>
+          </div>
+
+          <div class="redes" data-so="pessoal">
+            <!-- EDITAR: troque pelos seus links pessoais -->
+            <a href="https://www.instagram.com/SEU-USUARIO" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg>
+              Instagram
+            </a>
+            <a href="https://github.com/Rodrigonesko" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.690-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.770 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.4-5.26 5.68.41.36.78 1.06.78 2.14v3.170c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+              GitHub
+            </a>
+            <a href="#contato">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/></svg>
+              Mandar um oi
+            </a>
+          </div>
+
+          <div class="perfis" role="group" aria-label="Escolher perfil">
+            <button type="button" data-perfil-btn="pro" aria-pressed="true">Profissional</button>
+            <button type="button" data-perfil-btn="pessoal" aria-pressed="false">Pessoal</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="painel ponte" data-so="pessoal">
+        <p>Como eu divido o tempo livre</p>
+        <ol>
+          <li>
+            <div class="no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2.5Z"/><path d="M8 7h8"/></svg></div>
+            <strong>Aprender</strong>
+            <span>Ler, assistir e testar o que ainda não sei</span>
+          </li>
+          <li>
+            <div class="no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-.5-.5-2.5 2.5-2.5Z"/></svg></div>
+            <strong>Construir</strong>
+            <span>Projetos pequenos, sem prazo e sem cliente</span>
+          </li>
+          <li>
+            <div class="no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></div>
+            <strong>Desligar</strong>
+            <span>Tempo longe do computador, com quem importa</span>
+          </li>
+        </ol>
+      </div>
+
+      <div class="painel ponte" data-so="pro">
+        <p>Onde eu atuo</p>
+        <ol>
+          <li>
+            <div class="no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg></div>
+            <strong>Código</strong>
+            <span>Front, back e as integrações que ligam um sistema ao outro</span>
+          </li>
+          <li>
+            <div class="no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><path d="M7 7.5h.01M7 16.5h.01"/></svg></div>
+            <strong>Operação</strong>
+            <span>Servidores, acessos e suporte para tudo continuar no ar</span>
+          </li>
+          <li>
+            <div class="no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/></svg></div>
+            <strong>Produto</strong>
+            <span>Entender o problema de quem usa antes de escrever a primeira linha</span>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== EXPERIÊNCIA ===================== -->
+  <!-- EDITAR: ajuste empresas, datas e conquistas -->
+  <section id="experiencia" aria-labelledby="t-exp" data-so="pro">
+    <header class="cabeca">
+      <h2 id="t-exp">Experiência</h2>
+      <p class="sub">Do desenvolvimento de sistemas à administração da infraestrutura que os mantém rodando.</p>
+    </header>
+    <div class="painel linha">
+      <ol>
+        <li class="item atual">
+          <header>
+            <h3>Administrador de TI</h3>
+            <time>2024 até hoje</time>
+          </header>
+          <p class="onde">LPL Seguros</p>
+          <ul>
+            <li>Responsável pela infraestrutura, acessos e sistemas internos da corretora.</li>
+            <li>Ponte entre as áreas de negócio e a tecnologia: levo demandas do dia a dia para soluções em código.</li>
+            <li>Automação de rotinas operacionais e integração entre as ferramentas usadas pelo time.</li>
+          </ul>
+        </li>
+        <li class="item">
+          <header>
+            <h3>Desenvolvedor full stack</h3>
+            <time>20XX a 20XX</time>
+          </header>
+          <p class="onde">Nome da empresa</p>
+          <ul>
+            <li>Desenvolvimento de sistemas corporativos com JavaScript, TypeScript e Node.js.</li>
+            <li>Integrações de comunicação entre plataformas (mensageria, e-mail e APIs de terceiros).</li>
+            <li>Manutenção de APIs e serviços de backend em produção.</li>
+          </ul>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ===================== PROJETOS ===================== -->
+  <!-- EDITAR: troque pelos seus projetos reais -->
+  <section id="projetos" aria-labelledby="t-proj" data-so="pro">
+    <header class="cabeca">
+      <h2 id="t-proj">Projetos</h2>
+      <p class="sub">Alguns sistemas que construí, do protótipo à produção.</p>
+    </header>
+    <div class="projetos">
+      <article class="painel projeto destaque">
+        <h3>Hub de integrações de comunicação</h3>
+        <p>Serviço que centraliza o envio e o recebimento de mensagens entre canais diferentes, com fila, novas tentativas automáticas e registro de cada entrega.</p>
+        <ul class="tags"><li>TypeScript</li><li>Node.js</li><li>Filas</li><li>Webhooks</li></ul>
+        <div class="links"><a href="#">Código</a><a href="#">Ver detalhes</a></div>
+      </article>
+      <article class="painel projeto">
+        <h3>Painel corporativo interno</h3>
+        <p>Aplicação web para o time acompanhar processos e indicadores num só lugar, no lugar de planilhas soltas.</p>
+        <ul class="tags"><li>React</li><li>API REST</li><li>SQL</li></ul>
+        <div class="links"><a href="#">Código</a></div>
+      </article>
+      <article class="painel projeto">
+        <h3>Automação de infraestrutura</h3>
+        <p>Scripts e serviços que cuidam de backups, monitoramento e criação de acessos sem trabalho manual.</p>
+        <ul class="tags"><li>Node.js</li><li>Docker</li><li>Linux</li></ul>
+        <div class="links"><a href="#">Código</a></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ===================== GITHUB ===================== -->
+  <section id="github" aria-labelledby="t-gh" data-so="pro" data-menu="projetos">
+    <div class="painel calor">
+      <header class="calor-topo">
+        <h2 id="t-gh"><span id="gh-total">Contribuições</span> no GitHub no último ano</h2>
+        <a href="https://github.com/Rodrigonesko" target="_blank" rel="noopener">Ver perfil no GitHub</a>
+      </header>
+      <div class="calor-rolagem" role="group" aria-label="Mapa de contribuições">
+        <div class="calor-meses" id="gh-meses" aria-hidden="true"></div>
+        <div class="calor-grade" id="gh-grade" role="img" aria-label="Carregando contribuições"></div>
+      </div>
+      <div class="calor-legenda" aria-hidden="true">
+        Menos <i data-n="0"></i><i data-n="1"></i><i data-n="2"></i><i data-n="3"></i><i data-n="4"></i> Mais
+      </div>
+      <p class="calor-erro" id="gh-erro" hidden>Não foi possível carregar o mapa agora. <a href="https://github.com/Rodrigonesko" target="_blank" rel="noopener">Veja as contribuições direto no GitHub</a>.</p>
+    </div>
+  </section>
+
+  <!-- ===================== STACK ===================== -->
+  <section id="stack" aria-labelledby="t-stack" data-so="pro">
+    <header class="cabeca">
+      <h2 id="t-stack">Stack</h2>
+      <p class="sub">As ferramentas que uso no dia a dia.</p>
+    </header>
+    <div class="painel stack">
+      <dl>
+        <div class="grupo"><dt>Linguagens</dt><dd>JavaScript, TypeScript, SQL, Bash</dd></div>
+        <div class="grupo"><dt>Front-end</dt><dd>React, Next.js, HTML e CSS</dd></div>
+        <div class="grupo"><dt>Back-end</dt><dd>Node.js, Express, APIs REST, webhooks, filas de mensagens</dd></div>
+        <div class="grupo"><dt>Infra e operação</dt><dd>Linux, Docker, redes, Microsoft 365, Git</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- ===================== FORMAÇÃO ===================== -->
+  <!-- EDITAR: cursos, instituições e certificações -->
+  <section id="formacao" aria-labelledby="t-form" data-so="pro">
+    <header class="cabeca">
+      <h2 id="t-form">Formação</h2>
+      <p class="sub">Onde estudei e o que continuo aprendendo.</p>
+    </header>
+    <div class="painel formacao">
+      <div class="curso">
+        <div>
+          <h3>Nome do curso</h3>
+          <p>Instituição de ensino</p>
+        </div>
+        <time>20XX a 20XX</time>
+      </div>
+      <div class="curso">
+        <div>
+          <h3>Outro curso ou especialização</h3>
+          <p>Instituição de ensino</p>
+        </div>
+        <time>20XX</time>
+      </div>
+      <div class="certificacoes">
+        <h3>Cursos livres e certificações</h3>
+        <ul class="tags"><li>Certificação 1</li><li>Certificação 2</li><li>Curso online</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== PESSOAL: INTERESSES ===================== -->
+  <!-- EDITAR: troque pelos seus interesses de verdade -->
+  <section id="interesses" aria-labelledby="t-int" data-so="pessoal">
+    <header class="cabeca">
+      <h2 id="t-int">Interesses</h2>
+      <p class="sub">O que ocupa minha cabeça quando o expediente acaba.</p>
+    </header>
+    <div class="interesses">
+      <article class="painel interesse">
+        <div class="no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/></svg></div>
+        <h3>Jogos</h3>
+        <p>Gênero favorito, o jogo que mais joguei e o que estou jogando agora.</p>
+      </article>
+      <article class="painel interesse">
+        <div class="no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
+        <h3>Música</h3>
+        <p>O que toca enquanto eu programo e o que toca quando eu paro.</p>
+      </article>
+      <article class="painel interesse">
+        <div class="no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6v6H9zM9 2v2M15 2v2M9 20v2M15 20v2M2 9h2M2 15h2M20 9h2M20 15h2"/></svg></div>
+        <h3>Hardware e homelab</h3>
+        <p>Servidores em casa, automação e a eterna vontade de trocar uma peça.</p>
+      </article>
+      <article class="painel interesse">
+        <div class="no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M5 20V9l7-5 7 5v11"/><path d="M10 20v-5h4v5"/></svg></div>
+        <h3>Fora da tela</h3>
+        <p>Esporte, viagem, cozinha ou o que mais te tira do computador.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ===================== PESSOAL: AGORA ===================== -->
+  <!-- EDITAR: atualize de tempos em tempos -->
+  <section id="agora" aria-labelledby="t-agora" data-so="pessoal">
+    <header class="cabeca">
+      <h2 id="t-agora">Agora</h2>
+      <p class="sub">O que estou fazendo neste momento. Atualizado em <time datetime="2026-11">novembro de 2026</time>.</p>
+    </header>
+    <div class="painel stack">
+      <dl>
+        <div class="grupo"><dt>Lendo</dt><dd>Título do livro, de Autor</dd></div>
+        <div class="grupo"><dt>Ouvindo</dt><dd>Álbum, artista ou podcast do momento</dd></div>
+        <div class="grupo"><dt>Aprendendo</dt><dd>Uma tecnologia ou habilidade nova</dd></div>
+        <div class="grupo"><dt>Planejando</dt><dd>A próxima viagem, meta ou projeto</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- ===================== PESSOAL: CRIAÇÕES ===================== -->
+  <section id="criacoes" aria-labelledby="t-cri" data-so="pessoal">
+    <header class="cabeca">
+      <h2 id="t-cri">Criações</h2>
+      <p class="sub">Projetos que fiz por diversão, sem prazo e sem cliente.</p>
+    </header>
+    <div class="projetos">
+      <article class="painel projeto destaque">
+        <h3>Este portfólio</h3>
+        <p>HTML, CSS e cenas em ASCII desenhadas em canvas no fundo, uma para cada tema. No Oceano, os peixes fogem do cursor e um clique faz um respingo que espalha o cardume e chama os tubarões. No Dossel, um tucano observa do galho enquanto as aves menores desviam do cursor. No Matcha, o cursor vira vento entre os bambus, e no fim da página aparece um jardim zen.</p>
+        <ul class="tags"><li>HTML</li><li>CSS</li><li>Canvas</li><li>ASCII</li></ul>
+        <div class="links"><a href="https://github.com/Rodrigonesko" target="_blank" rel="noopener">Código</a></div>
+      </article>
+      <!-- EDITAR: projetos pessoais -->
+      <article class="painel projeto">
+        <h3>Nome do projeto</h3>
+        <p>O que ele faz e por que você resolveu construir.</p>
+        <ul class="tags"><li>Tecnologia</li></ul>
+        <div class="links"><a href="#">Código</a></div>
+      </article>
+      <article class="painel projeto">
+        <h3>Nome do projeto</h3>
+        <p>O que ele faz e por que você resolveu construir.</p>
+        <ul class="tags"><li>Tecnologia</li></ul>
+        <div class="links"><a href="#">Código</a></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ===================== CONTATO ===================== -->
+  <section id="contato">
+    <div class="painel contato">
+      <h2 id="t-contato" data-so="pro">Vamos conversar</h2>
+      <h2 data-so="pessoal">Manda um oi</h2>
+      <p class="sub" data-so="pro">Tem um sistema para integrar, uma infraestrutura para organizar ou uma vaga em aberto? Me mande uma mensagem.</p>
+      <p class="sub" data-so="pessoal">Quer indicar um livro, chamar para uma partida ou só trocar ideia? Pode escrever.</p>
+      <!-- EDITAR: coloque seu e-mail -->
+      <a class="email" href="mailto:seu-email@exemplo.com">seu-email@exemplo.com</a>
+      <div class="redes" data-so="pro">
+        <a href="https://github.com/Rodrigonesko" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.linkedin.com/in/SEU-USUARIO" target="_blank" rel="noopener">LinkedIn</a>
+      </div>
+      <div class="redes" data-so="pessoal">
+        <a href="https://www.instagram.com/SEU-USUARIO" target="_blank" rel="noopener">Instagram</a>
+        <a href="https://github.com/Rodrigonesko" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer><p>© <span id="ano">2026</span> Rodrigo Onesko Dias. <span data-so-animando><span data-cena-so="oceano">Clique no fundo para espalhar o cardume.</span><span data-cena-so="dossel">Toque no fundo para levantar o bando.</span><span data-cena-so="matcha">Clique no fundo para sacudir os bambus.</span></span> <span data-so-pausado>A animação do fundo está pausada.</span></p></footer>
+
+<script src="oceano.js"></script>
+<script src="dossel.js"></script>
+<script src="jardim.js"></script>
+<script>
+(() => {
+  const canvas = document.getElementById('fundo');
+  const root = document.documentElement;
+  const reduzir = matchMedia('(prefers-reduced-motion: reduce)');
+
+  document.getElementById('ano').textContent = new Date().getFullYear();
+
+  // cenas do fundo: uma por tema
+  const CENAS = { oceano: Oceano, dossel: Dossel, matcha: Jardim };
+  const NOMES = { oceano: 'Oceano', dossel: 'Dossel', matcha: 'Matcha' };
+  const cenaAtiva = () => CENAS[root.dataset.cena] || Oceano;
+  for (const [nome, cena] of Object.entries(CENAS)) cena.iniciar(canvas, nome === root.dataset.cena);
+
+  // pausar
+  const bPausa = document.getElementById('pausar');
+  let pausado = false;
+  try { pausado = localStorage.getItem('pausado') === '1'; } catch (e) {}
+  function aplicarPausa() {
+    root.toggleAttribute('data-pausado', pausado);
+    bPausa.querySelector('.rotulo').textContent = pausado ? 'Retomar' : 'Pausar';
+    bPausa.title = pausado ? 'Retomar animação do fundo' : 'Pausar animação do fundo';
+    bPausa.querySelector('.ico-pausa').toggleAttribute('hidden', pausado);
+    bPausa.querySelector('.ico-play').toggleAttribute('hidden', !pausado);
+    Object.values(CENAS).forEach(c => c.pausar(pausado));
+  }
+  bPausa.addEventListener('click', () => {
+    pausado = !pausado;
+    try { localStorage.setItem('pausado', pausado ? '1' : '0'); } catch (e) {}
+    aplicarPausa();
+  });
+  aplicarPausa(); // a escolha vale também na próxima visita
+  const atualizarPausa = () => { bPausa.hidden = reduzir.matches; };
+  reduzir.addEventListener('change', atualizarPausa);
+  atualizarPausa();
+
+  // tema
+  const bTema = document.getElementById('tema');
+  function aplicarRotuloTema() {
+    const escuro = root.dataset.theme === 'dark';
+    bTema.querySelector('.rotulo').textContent = escuro ? 'Claro' : 'Escuro';
+    bTema.setAttribute('aria-label', escuro ? 'Mudar para tema claro' : 'Mudar para tema escuro');
+  }
+  bTema.addEventListener('click', () => {
+    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('tema', root.dataset.theme); } catch (e) {}
+    aplicarRotuloTema();
+    cenaAtiva().atualizarCores();
+  });
+  aplicarRotuloTema();
+
+  // seletor de tema (cena + paleta)
+  const bCena = document.getElementById('cena-btn');
+  const menuCena = document.getElementById('cena-menu');
+  const itensCena = [...menuCena.querySelectorAll('[data-cena-btn]')];
+  function marcarCena() {
+    const c = root.dataset.cena;
+    document.getElementById('cena-rotulo').textContent = NOMES[c];
+    bCena.setAttribute('aria-label', 'Tema: ' + NOMES[c] + '. Escolher tema');
+    itensCena.forEach(i => i.setAttribute('aria-checked', String(i.dataset.cenaBtn === c)));
+  }
+  function abrirMenu(focar) {
+    menuCena.hidden = false;
+    bCena.setAttribute('aria-expanded', 'true');
+    if (focar) (itensCena.find(i => i.getAttribute('aria-checked') === 'true') || itensCena[0]).focus();
+  }
+  function fecharMenu(devolverFoco) {
+    if (menuCena.hidden) return;
+    menuCena.hidden = true;
+    bCena.setAttribute('aria-expanded', 'false');
+    if (devolverFoco) bCena.focus();
+  }
+  function trocarCena(c) {
+    if (c === root.dataset.cena || !CENAS[c]) return;
+    cenaAtiva().ativar(false);
+    root.dataset.cena = c;
+    try { localStorage.setItem('cena', c); } catch (e) {}
+    marcarCena();
+    CENAS[c].ativar(true);
+  }
+  // detail 0 = acionado pelo teclado: o foco entra no menu
+  bCena.addEventListener('click', e => (menuCena.hidden ? abrirMenu(e.detail === 0) : fecharMenu(false)));
+  bCena.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); abrirMenu(true); }
+  });
+  itensCena.forEach((item, i) => {
+    item.addEventListener('click', () => { trocarCena(item.dataset.cenaBtn); fecharMenu(true); });
+    item.addEventListener('keydown', e => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        itensCena[(i + (e.key === 'ArrowDown' ? 1 : -1) + itensCena.length) % itensCena.length].focus();
+      }
+      if (e.key === 'Tab') fecharMenu(false);
+    });
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharMenu(true); });
+  document.addEventListener('pointerdown', e => { if (!e.target.closest('.seletor-cena')) fecharMenu(false); });
+  marcarCena();
+
+  // perfil profissional / pessoal
+  const TITULOS = {
+    pro: 'Rodrigo Onesko Dias | Desenvolvedor full stack',
+    pessoal: 'Rodrigo Onesko Dias | Pessoal',
+  };
+  const botoesPerfil = [...document.querySelectorAll('[data-perfil-btn]')];
+  function marcarPerfil() {
+    const p = root.dataset.perfil;
+    botoesPerfil.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.perfilBtn === p)));
+    document.title = TITULOS[p];
+  }
+  function trocarPerfil(p, botao) {
+    if (p === root.dataset.perfil) return;
+    const main = document.getElementById('conteudo');
+    const aplicar = () => {
+      // o conteúdo acima do seletor muda de altura: compensa para o botão não sair de baixo do cursor
+      const seletor = botao.closest('.perfis');
+      const antes = botao.getBoundingClientRect().top;
+      seletor.style.marginTop = '';
+      root.dataset.perfil = p;
+      marcarPerfil();
+      try { localStorage.setItem('perfil', p); } catch (e) {}
+      try {
+        const u = new URL(location.href);
+        if (p === 'pessoal') u.searchParams.set('perfil', 'pessoal'); else u.searchParams.delete('perfil');
+        history.replaceState(null, '', u);
+      } catch (e) {}
+      scrollBy({ top: botao.getBoundingClientRect().top - antes, behavior: 'instant' });
+      // no topo da página não há rolagem para devolver: a diferença vira espaço acima do seletor
+      const resto = antes - botao.getBoundingClientRect().top;
+      if (resto > 0.5) seletor.style.marginTop = `calc(var(--perfis-topo) + ${resto}px)`;
+      // atualiza a paleta e dispara o efeito da cena ativa
+      cenaAtiva().atualizarCores();
+      const r = botao.getBoundingClientRect();
+      cenaAtiva().bolhas(r.left + r.width / 2, r.top + r.height / 2, 14);
+      main.classList.remove('trocando');
+      marcarSecao();
+    };
+    if (reduzir.matches) { aplicar(); return; }
+    main.classList.add('trocando');
+    setTimeout(aplicar, 180);
+  }
+  botoesPerfil.forEach(b => b.addEventListener('click', () => trocarPerfil(b.dataset.perfilBtn, b)));
+  addEventListener('resize', () => { document.querySelector('.perfis').style.marginTop = ''; });
+  marcarPerfil();
+
+  // destaca a seção atual no menu
+  const links = [...document.querySelectorAll('.pilula a')];
+  const faixa = document.querySelector('.faixa');
+  let linkAtivo = null;
+  // mapa de calor do GitHub
+  const GITHUB_USUARIO = 'Rodrigonesko';
+  (async function carregarContribuicoes() {
+    const grade = document.getElementById('gh-grade');
+    const meses = document.getElementById('gh-meses');
+    try {
+      const limite = AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined;
+      const resp = await fetch(`https://github-contributions-api.jogruber.de/v4/${GITHUB_USUARIO}?y=last`, { signal: limite });
+      if (!resp.ok) throw new Error(resp.status);
+      const dados = await resp.json();
+      const dias = dados.contributions || [];
+      if (!dias.length) throw new Error('vazio');
+
+      const total = dados.total && dados.total.lastYear != null
+        ? dados.total.lastYear
+        : dias.reduce((s, d) => s + d.count, 0);
+      document.getElementById('gh-total').textContent = `${total.toLocaleString('pt-BR')} contribuições`;
+      grade.setAttribute('aria-label', `${total.toLocaleString('pt-BR')} contribuições no GitHub no último ano`);
+
+      const fmtDia = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+      const fmtMes = new Intl.DateTimeFormat('pt-BR', { month: 'short', timeZone: 'UTC' });
+      const frag = document.createDocumentFragment();
+      // preenche o começo da primeira semana para alinhar os dias (domingo no topo)
+      const primeiro = new Date(dias[0].date + 'T00:00:00Z');
+      for (let i = 0; i < primeiro.getUTCDay(); i++) {
+        const v = document.createElement('i'); v.className = 'vazio'; frag.appendChild(v);
+      }
+      let semana = 0, mesAnterior = -1;
+      const rotulos = [];
+      dias.forEach((d, i) => {
+        const data = new Date(d.date + 'T00:00:00Z');
+        const idx = i + primeiro.getUTCDay();
+        semana = Math.floor(idx / 7);
+        if (data.getUTCDate() <= 7 && data.getUTCDay() === 0 || i === 0) {
+          if (data.getUTCMonth() !== mesAnterior) {
+            rotulos.push({ semana, texto: fmtMes.format(data).replace('.', '') });
+            mesAnterior = data.getUTCMonth();
+          }
+        }
+        const c = document.createElement('i');
+        c.dataset.n = d.level;
+        const n = d.count;
+        c.title = `${n === 0 ? 'Nenhuma contribuição' : n === 1 ? '1 contribuição' : n + ' contribuições'} em ${fmtDia.format(data)}`;
+        frag.appendChild(c);
+      });
+      grade.appendChild(frag);
+
+      // rótulos dos meses posicionados na coluna da semana em que o mês começa
+      const totalSemanas = semana + 1;
+      const linha = Array.from({ length: totalSemanas }, () => document.createElement('span'));
+      rotulos.forEach((r, k) => {
+        const prox = rotulos[k + 1];
+        if (prox && prox.semana - r.semana < 3) return; // evita rótulos encavalados
+        linha[r.semana].textContent = r.texto;
+      });
+      linha.forEach(s => meses.appendChild(s));
+
+      // as células crescem para ocupar a largura do painel (entre 10 e 16px); no celular, rola
+      const rolagem = grade.parentElement;
+      const painel = rolagem.closest('.calor');
+      let larguraMapa = 0;
+      const ajustar = () => {
+        const largura = rolagem.clientWidth;
+        // escondido no perfil Pessoal: zera para medir de novo quando voltar a aparecer
+        if (!largura || largura === larguraMapa) { larguraMapa = largura; return; }
+        larguraMapa = largura;
+        const c = Math.max(10, Math.min(16, Math.floor((largura + 3) / totalSemanas) - 3));
+        painel.style.setProperty('--c', c + 'px');
+        rolagem.scrollLeft = rolagem.scrollWidth; // começa nas semanas mais recentes
+        const rola = rolagem.scrollWidth > largura;
+        if (rola) rolagem.tabIndex = 0; else rolagem.removeAttribute('tabindex');
+        rolagem.setAttribute('aria-label', rola ? 'Mapa de contribuições, role para os lados' : 'Mapa de contribuições');
+      };
+      ajustar();
+      new ResizeObserver(ajustar).observe(rolagem);
+    } catch (e) {
+      document.getElementById('gh-erro').hidden = false;
+      grade.setAttribute('aria-label', 'Mapa de contribuições indisponível');
+      grade.parentElement.hidden = true;
+      document.querySelector('.calor-legenda').hidden = true;
+    }
+  })();
+
+  // a seção atual é a última visível cujo topo já passou de 40% da tela
+  const secoes = [...document.querySelectorAll('main section')];
+  function marcarSecao() {
+    let atual = null;
+    const fim = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
+    for (const s of secoes) {
+      if (!s.offsetParent && getComputedStyle(s).display === 'none') continue;
+      if (s.getBoundingClientRect().top < innerHeight * 0.4 || fim) atual = s;
+    }
+    // uma seção sem item próprio no menu (GitHub) destaca o item indicado em data-menu
+    const alvo = atual && '#' + (atual.dataset.menu || atual.id);
+    links.forEach(l => {
+      if (l.hash === alvo) l.setAttribute('aria-current', 'true');
+      else l.removeAttribute('aria-current');
+    });
+    // no celular o menu desliza: traz a seção atual para dentro da faixa (Contato já fica fixo)
+    const novo = links.find(l => l.hasAttribute('aria-current')) || null;
+    if (novo === linkAtivo) return;
+    linkAtivo = novo;
+    if (novo && faixa.contains(novo) && faixa.scrollWidth > faixa.clientWidth) {
+      faixa.scrollTo({ left: novo.offsetLeft - (faixa.clientWidth - novo.offsetWidth) / 2, behavior: reduzir.matches ? 'instant' : 'smooth' });
+    }
+  }
+  let agendado = false;
+  addEventListener('scroll', () => {
+    if (agendado) return;
+    agendado = true;
+    requestAnimationFrame(() => { agendado = false; marcarSecao(); });
+  }, { passive: true });
+  marcarSecao();
+
+})();
+</script>
+</body>
+</html>

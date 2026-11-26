@@ -1,0 +1,583 @@
+/*
+ * Oceano visto de cima, em ASCII: o fundo do tema Oceano.
+ *
+ * Inspirado no estilo de github.com/stackedlol/ascii-sharks (MIT), com implementação própria:
+ *   1. uma grade de células, como papel quadriculado debaixo d'água;
+ *   2. um rastro que se espalha pelas células por onde algo nada, acendendo-as na cor do tema;
+ *   3. cardumes de peixes desenhados como traços, um por célula, que brilham em curvas fechadas;
+ *   4. tubarões rasterizados célula a célula: blocos sombreados pela luz e caracteres mais densos na sombra,
+ *      com uma espinha que ondula enquanto nadam.
+ *
+ * Os tubarões caçam; o alarme corre pelo cardume e todos fogem juntos. Peixes comidos voltam depois,
+ * entrando pelas bordas. O cursor também assusta os peixes e deixa rastro; um clique faz um respingo
+ * que espalha o cardume e chama a atenção dos tubarões.
+ *
+ * Uso: Oceano.iniciar(canvas, ativo); Oceano.ativar(true|false); Oceano.atualizarCores();
+ *      Oceano.pausar(true|false); Oceano.bolhas(x, y)  // respingo
+ */
+(() => {
+  'use strict';
+
+  const FONTE = '"IBM Plex Mono", ui-monospace, Consolas, monospace';
+  const TAU = Math.PI * 2;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+  const suave = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  const difAng = (a, b) => { let d = (b - a) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d; };
+  const hash = (a, b, c) => {
+    let h = (a * 374761393 + b * 668265263 + c * 2147483647) | 0;
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
+  };
+
+  // pele: caracteres esparsos na luz, densos na sombra
+  const PELE = ':;t%SX8#@';
+  const BORDA = ".',`";
+  const NADADEIRA = '%;tS:';
+  const CRISTA = '@8%';
+
+  let canvas, ctx, root, reduzir;
+  let W = 0, H = 0, dpr = 1, C = 14, fs = 13, cols = 0, rows = 0;
+  let cores = {};
+  let grade = null;
+  let rastro = null, rastroTmp = null;
+  let peixes = [], escolas = [], tubaroes = [];
+  let mouse = { x: -1e4, y: -1e4, ativo: false, px: null, py: null };
+  let pausado = false, visivel = true, loop = false, ultimo = 0, ativo = true, quadroN = 0;
+
+  // ---------- cores, grade e rastro ----------
+  function hexParaRgb(h) {
+    const m = h.replace('#', '');
+    const n = parseInt(m.length === 3 ? m.split('').map(c => c + c).join('') : m, 16);
+    return `${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}`;
+  }
+  function lerCores() {
+    const s = getComputedStyle(root);
+    cores = {
+      paper: s.getPropertyValue('--paper').trim(),
+      glyph: s.getPropertyValue('--glyph').trim(),
+      signal: s.getPropertyValue('--signal-rgb').trim(),
+      escuro: root.dataset.theme === 'dark',
+    };
+    cores.paperRgb = hexParaRgb(cores.paper);
+  }
+
+  function prepararGrade() {
+    grade = document.createElement('canvas');
+    grade.width = Math.ceil(W * dpr); grade.height = Math.ceil(H * dpr);
+    const g = grade.getContext('2d');
+    g.scale(dpr, dpr);
+    g.fillStyle = cores.paper;
+    g.fillRect(0, 0, W, H);
+    g.strokeStyle = `rgba(${cores.glyph}, ${cores.escuro ? 0.05 : 0.055})`;
+    g.lineWidth = 1;
+    g.beginPath();
+    for (let x = 0; x <= W; x += C) { g.moveTo(Math.round(x) + 0.5, 0); g.lineTo(Math.round(x) + 0.5, H); }
+    for (let y = 0; y <= H; y += C) { g.moveTo(0, Math.round(y) + 0.5); g.lineTo(W, Math.round(y) + 0.5); }
+    g.stroke();
+    g.fillStyle = `rgba(${cores.glyph}, ${cores.escuro ? 0.13 : 0.14})`;
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      if (hash(c, r, 7) < 0.55) g.fillRect(c * C + C / 2 - 0.5, r * C + C / 2 - 0.5, 1, 1);
+    }
+  }
+
+  function depositar(x, y, v) {
+    const c = Math.floor(x / C), r = Math.floor(y / C);
+    if (c < 0 || r < 0 || c >= cols || r >= rows) return;
+    const i = r * cols + c;
+    rastro[i] = Math.min(1.4, rastro[i] + v);
+  }
+
+  function atualizarRastro(dt) {
+    const dec = Math.pow(0.955, dt);
+    if (quadroN % 2 === 0) {
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const i = r * cols + c;
+          const viz = (c > 0 ? rastro[i - 1] : 0) + (c < cols - 1 ? rastro[i + 1] : 0)
+            + (r > 0 ? rastro[i - cols] : 0) + (r < rows - 1 ? rastro[i + cols] : 0);
+          rastroTmp[i] = (rastro[i] * 0.6 + viz * 0.1) * dec;
+        }
+      }
+      const t = rastro; rastro = rastroTmp; rastroTmp = t;
+    } else {
+      for (let i = 0; i < rastro.length; i++) rastro[i] *= dec;
+    }
+  }
+
+  // ---------- população ----------
+  function novaEscola(entrandoPelaBorda) {
+    const tam = Math.round(rnd(12, 24) * (W < 720 ? 0.6 : 1));
+    let x, y, ang;
+    if (entrandoPelaBorda) {
+      const lado = Math.floor(Math.random() * 4);
+      x = lado === 0 ? -30 : lado === 1 ? W + 30 : rnd(0, W);
+      y = lado === 2 ? -30 : lado === 3 ? H + 30 : rnd(0, H);
+      ang = Math.atan2(H / 2 - y, W / 2 - x) + rnd(-0.5, 0.5);
+    } else {
+      x = rnd(W * 0.1, W * 0.9); y = rnd(H * 0.1, H * 0.9); ang = rnd(0, TAU);
+    }
+    const e = { id: Math.floor(Math.random() * 1000), vel: rnd(1.0, 1.5), alinha: rnd(1.2, 2.6), coesao: rnd(0.7, 1.4), giro: Math.random() < 0.25 ? (Math.random() < 0.5 ? 1 : -1) : 0 };
+    escolas.push(e);
+    for (let i = 0; i < tam; i++) {
+      peixes.push({
+        x: x + rnd(-40, 40), y: y + rnd(-30, 30),
+        vx: Math.cos(ang) * e.vel, vy: Math.sin(ang) * e.vel,
+        escola: e, alarme: 0, curva: 0, ang, vivo: true, volta: 0,
+        tom: rnd(0.55, 1),
+      });
+    }
+  }
+
+  function novoTubarao(fator) {
+    const L = (W < 720 ? 270 : Math.max(340, Math.min(640, W * 0.46))) * fator;
+    const K = 20;
+    const seg = L / (K - 1);
+    const x = rnd(W * 0.2, W * 0.8), y = rnd(H * 0.2, H * 0.8), dir = rnd(0, TAU);
+    const nos = [];
+    for (let i = 0; i < K; i++) nos.push({ x: x - Math.cos(dir) * seg * i, y: y - Math.sin(dir) * seg * i });
+    return { L, K, seg, nos, dir, vel: 0.8, fase: Math.random() * TAU, fome: rnd(0.2, 0.6), curioso: null, vagar: Math.random() * 100 };
+  }
+
+  function popular() {
+    peixes = []; escolas = [];
+    const n = W < 720 ? 3 : W < 1100 ? 4 : 5;
+    for (let i = 0; i < n; i++) novaEscola(false);
+    tubaroes = W < 720 ? [novoTubarao(1)] : [novoTubarao(1), novoTubarao(0.72)];
+    rastro = new Float32Array(cols * rows);
+    rastroTmp = new Float32Array(cols * rows);
+  }
+
+  // ---------- peixes ----------
+  function atualizarPeixes(dt, t) {
+    // por escola: centro, velocidade média e alarme
+    const soma = new Map();
+    for (const p of peixes) {
+      if (!p.vivo) continue;
+      let s = soma.get(p.escola);
+      if (!s) { s = { x: 0, y: 0, vx: 0, vy: 0, n: 0, alarme: 0 }; soma.set(p.escola, s); }
+      s.x += p.x; s.y += p.y; s.vx += p.vx; s.vy += p.vy; s.n++; s.alarme = Math.max(s.alarme, p.alarme);
+    }
+    for (const s of soma.values()) { s.x /= s.n; s.y /= s.n; s.vx /= s.n; s.vy /= s.n; }
+
+    for (const p of peixes) {
+      if (!p.vivo) continue;
+      const e = p.escola, s = soma.get(e);
+      let ax = 0, ay = 0;
+      // alinhamento e coesão
+      ax += (s.vx - p.vx) * 0.04 * e.alinha;
+      ay += (s.vy - p.vy) * 0.04 * e.alinha;
+      ax += (s.x - p.x) * 0.0007 * e.coesao;
+      ay += (s.y - p.y) * 0.0007 * e.coesao;
+      // cardume que gira em bola
+      if (e.giro) { const dx = p.x - s.x, dy = p.y - s.y; ax += -dy * 0.0012 * e.giro; ay += dx * 0.0012 * e.giro; }
+      // separação: cada peixe quer sua própria célula
+      for (const q of peixes) {
+        if (q === p || !q.vivo || q.escola !== e) continue;
+        const dx = p.x - q.x, dy = p.y - q.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < C * C * 2.2 && d2 > 0.01) { const d = Math.sqrt(d2); ax += (dx / d) * 0.09; ay += (dy / d) * 0.09; }
+      }
+      // passeio
+      ax += Math.cos(t * 0.0007 + e.id * 2.1) * 0.012;
+      ay += Math.sin(t * 0.0009 + e.id * 1.7) * 0.012;
+
+      // medo: tubarões e cursor
+      let medo = 0;
+      for (const k of tubaroes) {
+        for (let j = 0; j < k.K; j += 5) {
+          const n = k.nos[j];
+          const dx = p.x - n.x, dy = p.y - n.y, d = Math.hypot(dx, dy), R = k.L * 0.45;
+          if (d < R && d > 0.1) {
+            const f = 1 - d / R;
+            // foge para o lado do caminho do tubarão (efeito fonte)
+            const lx = -Math.sin(k.dir), ly = Math.cos(k.dir);
+            const lado = dx * lx + dy * ly >= 0 ? 1 : -1;
+            ax += ((dx / d) * 0.6 + lx * lado * 0.5) * f;
+            ay += ((dy / d) * 0.6 + ly * lado * 0.5) * f;
+            medo = Math.max(medo, f);
+          }
+        }
+      }
+      if (mouse.ativo) {
+        const dx = p.x - mouse.x, dy = p.y - mouse.y, d = Math.hypot(dx, dy);
+        if (d < 120 && d > 0.1) { const f = 1 - d / 120; ax += (dx / d) * 0.7 * f; ay += (dy / d) * 0.7 * f; medo = Math.max(medo, f); }
+      }
+      // o alarme corre pelo cardume
+      p.alarme = Math.max(p.alarme * Math.pow(0.97, dt), medo, s.alarme * 0.82);
+
+      // bordas: volta para dentro com suavidade
+      const m = 50;
+      if (p.x < m) ax += (m - p.x) * 0.004;
+      if (p.x > W - m) ax -= (p.x - (W - m)) * 0.004;
+      if (p.y < m) ay += (m - p.y) * 0.004;
+      if (p.y > H - m) ay -= (p.y - (H - m)) * 0.004;
+
+      p.vx += ax * dt; p.vy += ay * dt;
+      const v = Math.hypot(p.vx, p.vy) || 1;
+      const vMax = e.vel * (1.6 + p.alarme * 1.8), vMin = e.vel * 0.55;
+      const k = v > vMax ? vMax / v : v < vMin ? vMin / v : 1;
+      p.vx *= k; p.vy *= k;
+      p.x += p.vx * dt; p.y += p.vy * dt;
+
+      const ang = Math.atan2(p.vy, p.vx);
+      p.curva = p.curva * 0.85 + (Math.abs(difAng(p.ang, ang)) / Math.max(dt, 0.2)) * 0.15;
+      p.ang = ang;
+      if (quadroN % 3 === 0) depositar(p.x, p.y, 0.04 + p.alarme * 0.08);
+    }
+
+    // peixes comidos voltam em uma nova escola, entrando pelas bordas
+    const mortos = peixes.filter(p => !p.vivo);
+    if (mortos.length >= 12 && mortos.every(p => t > p.volta)) {
+      peixes = peixes.filter(p => p.vivo);
+      novaEscola(true);
+    }
+    escolas = escolas.filter(e => peixes.some(p => p.escola === e));
+  }
+
+  // ---------- tubarões ----------
+  function atualizarTubaroes(dt, t) {
+    for (const k of tubaroes) {
+      const cab = k.nos[0];
+      k.fome = Math.min(1, k.fome + 0.0006 * dt);
+      k.vagar += 0.01 * dt;
+      let alvoDir = k.dir + Math.sin(k.vagar) * 0.6 + Math.sin(k.vagar * 0.37 + 1) * 0.4;
+      let vel = 0.75 * (W < 720 ? 0.8 : 1);
+
+      if (k.curioso && t < k.curioso.ate) {
+        // curiosidade: vai até o ponto do clique
+        alvoDir = Math.atan2(k.curioso.y - cab.y, k.curioso.x - cab.x);
+        vel *= 1.5;
+        if (Math.hypot(k.curioso.x - cab.x, k.curioso.y - cab.y) < 30) k.curioso = null;
+      } else if (k.fome > 0.55) {
+        // caça: prefere peixes afastados do cardume, que confundem menos
+        let melhor = null, nota = Infinity;
+        for (const p of peixes) {
+          if (!p.vivo) continue;
+          const d = Math.hypot(p.x - cab.x, p.y - cab.y);
+          if (d > k.L * 1.8) continue;
+          let viz = 0;
+          for (const q of peixes) if (q !== p && q.vivo && Math.abs(q.x - p.x) < 40 && Math.abs(q.y - p.y) < 40) viz++;
+          const n = d + viz * 18;
+          if (n < nota) { nota = n; melhor = p; }
+        }
+        if (melhor) {
+          alvoDir = Math.atan2(melhor.y + melhor.vy * 20 - cab.y, melhor.x + melhor.vx * 20 - cab.x);
+          vel *= 2.1;
+          if (Math.hypot(melhor.x - cab.x, melhor.y - cab.y) < k.L * 0.07 + 6) {
+            melhor.vivo = false; melhor.volta = t + rnd(6000, 12000);
+            k.fome = 0;
+            for (let i = 0; i < 6; i++) depositar(cab.x + rnd(-C, C), cab.y + rnd(-C, C), 0.5);
+          }
+        }
+      }
+      // mantém distância do cursor
+      if (mouse.ativo && Math.hypot(mouse.x - cab.x, mouse.y - cab.y) < 90) alvoDir = Math.atan2(cab.y - mouse.y, cab.x - mouse.x);
+      // bordas
+      const m = k.L * 0.35;
+      if (cab.x < m || cab.x > W - m || cab.y < m || cab.y > H - m) {
+        alvoDir = Math.atan2(H / 2 - cab.y, W / 2 - cab.x) + Math.sin(t * 0.0005) * 0.3;
+      }
+      // outros tubarões: não se atravessam
+      for (const o of tubaroes) {
+        if (o === k) continue;
+        const d = Math.hypot(o.nos[0].x - cab.x, o.nos[0].y - cab.y);
+        if (d < (k.L + o.L) * 0.35) alvoDir = Math.atan2(cab.y - o.nos[0].y, cab.x - o.nos[0].x);
+      }
+
+      k.dir += clamp(difAng(k.dir, alvoDir), -0.022 * dt, 0.022 * dt);
+      k.vel += (vel - k.vel) * 0.03 * dt;
+      cab.x += Math.cos(k.dir) * k.vel * dt;
+      cab.y += Math.sin(k.dir) * k.vel * dt;
+      // a espinha segue a cabeça
+      for (let i = 1; i < k.K; i++) {
+        const a = k.nos[i - 1], b = k.nos[i];
+        const dx = a.x - b.x, dy = a.y - b.y, d = Math.hypot(dx, dy) || 1;
+        b.x = a.x - (dx / d) * k.seg; b.y = a.y - (dy / d) * k.seg;
+      }
+      k.fase += (0.05 + k.vel * 0.05) * dt;
+      if (quadroN % 2 === 0) for (let i = 2; i < k.K; i += 3) depositar(k.nos[i].x, k.nos[i].y, 0.09);
+    }
+  }
+
+  // ---------- desenho dos tubarões ----------
+  // meia-largura vista de cima, em fração do comprimento (s: 0 focinho → 1 cauda)
+  function meiaLargura(s) {
+    if (s < 0.09) return 0.078 * Math.pow(Math.sin(((s / 0.09) * Math.PI) / 2), 0.8);
+    if (s < 0.3) return 0.078 + 0.01 * suave(0.09, 0.3, s);
+    if (s < 0.84) return 0.015 + 0.073 * Math.pow(1 - (s - 0.3) / 0.54, 1.25);
+    const k = (s - 0.84) / 0.16;
+    return 0.015 * (1 - k) + 0.007 * k;
+  }
+  // nadadeiras, vistas de cima: triângulos varridos para trás.
+  // e = distância além da lateral do corpo, em fração do comprimento
+  function naNadadeira(s, e) {
+    // peitorais: grandes, a ponta fica bem atrás da raiz
+    if (e < 0.2 && s > 0.2 + e * 0.95 && s < 0.34 + e * 0.75) return true;
+    // pélvicas: pequenas, mais atrás
+    if (e < 0.05 && s > 0.6 + e * 0.9 && s < 0.66 + e * 0.6) return true;
+    // cauda: dois lobos curtos abrindo para os lados
+    if (e < 0.05 && s > 0.94 + e * 0.4 && s < 1.03 + e * 0.6) return true;
+    return false;
+  }
+
+  function espinhaOndulada(k) {
+    const P = [];
+    for (let i = 0; i < k.K; i++) {
+      const s = i / (k.K - 1);
+      const a = k.nos[Math.max(0, i - 1)], b = k.nos[Math.min(k.K - 1, i + 1)];
+      const dx = a.x - b.x, dy = a.y - b.y, d = Math.hypot(dx, dy) || 1;
+      const nx = -dy / d, ny = dx / d;
+      const amp = k.L * 0.04 * Math.pow(s, 1.6) * (0.6 + k.vel * 0.4);
+      const off = Math.sin(k.fase - s * TAU * 0.85) * amp;
+      P.push({ x: k.nos[i].x + nx * off, y: k.nos[i].y + ny * off, nx, ny });
+    }
+    return P;
+  }
+
+  function desenharTubarao(k, t) {
+    const P = espinhaOndulada(k);
+    const L = k.L;
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const p of P) { x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); }
+    const marg = L * 0.26;
+    const c0 = Math.max(0, Math.floor((x0 - marg) / C)), c1 = Math.min(cols - 1, Math.ceil((x1 + marg) / C));
+    const r0 = Math.max(0, Math.floor((y0 - marg) / C)), r1 = Math.min(rows - 1, Math.ceil((y1 + marg) / C));
+    // luz vindo de cima e da esquerda
+    const lx = -0.45, ly = -0.55, lz = 0.7;
+    const tick = Math.floor(t / 140);
+    const meio = C / 2;
+
+    for (let r = r0; r <= r1; r++) {
+      for (let c = c0; c <= c1; c++) {
+        const px = c * C + meio, py = r * C + meio;
+        // ponto mais próximo da espinha
+        let melhor = Infinity, sMelhor = 0, lado = 0, nxM = 0, nyM = 0;
+        for (let j = 0; j < P.length - 1; j++) {
+          const a = P[j], b = P[j + 1];
+          const ex = b.x - a.x, ey = b.y - a.y, l2 = ex * ex + ey * ey || 1;
+          let u = ((px - a.x) * ex + (py - a.y) * ey) / l2;
+          u = clamp(u, j === 0 ? -0.6 : 0, j === P.length - 2 ? 1.4 : 1);
+          const qx = a.x + ex * u, qy = a.y + ey * u;
+          const d2 = (px - qx) * (px - qx) + (py - qy) * (py - qy);
+          if (d2 < melhor) {
+            melhor = d2;
+            sMelhor = (j + u) / (P.length - 1);
+            lado = ex * (py - a.y) - ey * (px - a.x) >= 0 ? 1 : -1;
+            nxM = a.nx; nyM = a.ny;
+          }
+        }
+        const s = sMelhor;
+        if (s < -0.02 || s > 1.08) continue;
+        const d = Math.sqrt(melhor);
+        const hw = meiaLargura(clamp(s, 0, 1)) * L;
+        const n = d / Math.max(hw, 0.5);
+        const e = (d - hw) / L;
+
+        let tipo = 0; // 1 corpo, 2 borda, 3 nadadeira
+        if (n <= 0.82 && s <= 1) tipo = 1;
+        else if (n <= 1.08 && s <= 1) tipo = 2;
+        else if (naNadadeira(s, Math.max(0, e))) tipo = 3;
+        else continue;
+        const fin = 0.2 * L;
+
+        // sombreamento: a seção do corpo tratada como um cilindro iluminado
+        const nn = clamp(n, 0, 1) * lado;
+        const sx = nxM * nn, sy = nyM * nn, sz = Math.sqrt(Math.max(0, 1 - nn * nn));
+        let luz = clamp(sx * lx + sy * ly + sz * lz, 0, 1);
+        if (tipo === 3) luz = 0.4 + clamp(1 - (d - hw) / fin, 0, 1) * 0.25;
+        const cintila = hash(c, r, tick) * 0.12 - 0.06;
+        const escuro = clamp(1 - luz + cintila, 0, 1);
+
+        // bloco de fundo da célula
+        const aBloco = cores.escuro ? 0.08 + luz * 0.4 : 0.05 + escuro * 0.34;
+        ctx.fillStyle = `rgba(${cores.glyph}, ${tipo === 2 ? aBloco * 0.45 : tipo === 3 ? aBloco * 0.7 : aBloco})`;
+        ctx.fillRect(c * C + 1, r * C + 1, C - 1, C - 1);
+
+        // caractere
+        let ch;
+        if (tipo === 1) {
+          const crista = Math.abs(nn) < 0.16 && s > 0.28 && s < 0.5;
+          ch = crista ? CRISTA[Math.floor(hash(c, r, 3) * CRISTA.length)] : PELE[Math.floor(escuro * (PELE.length - 0.01))];
+        } else if (tipo === 2) ch = BORDA[Math.floor(hash(c, r, 5) * BORDA.length)];
+        else ch = NADADEIRA[Math.floor(hash(c, r, 9) * NADADEIRA.length)];
+
+        const raro = tipo === 1 && hash(c, r, tick >> 2) > 0.985;
+        if (raro) ctx.fillStyle = `rgba(${cores.signal}, 0.95)`;
+        else if (cores.escuro) ctx.fillStyle = `rgba(${cores.paperRgb}, ${0.55 + luz * 0.4})`;
+        else ctx.fillStyle = `rgba(${cores.glyph}, ${tipo === 2 ? 0.3 : 0.32 + escuro * 0.58})`;
+        ctx.fillText(ch, px, py + 0.5);
+      }
+    }
+
+    // olhos
+    const iO = Math.round(0.07 * (P.length - 1));
+    const o = P[iO], hwO = meiaLargura(0.07) * L * 0.55;
+    ctx.fillStyle = `rgb(${cores.signal})`;
+    for (const lado of [1, -1]) {
+      const c = Math.floor((o.x + o.nx * hwO * lado) / C), r = Math.floor((o.y + o.ny * hwO * lado) / C);
+      ctx.fillText('o', c * C + meio, r * C + meio + 0.5);
+    }
+  }
+
+  // ---------- desenho geral ----------
+  function desenhar(t) {
+    ctx.globalAlpha = 1;
+    ctx.drawImage(grade, 0, 0, W, H);
+
+    // células acesas pelo rastro
+    const sig = cores.signal;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const v = rastro[r * cols + c];
+        if (v < 0.03) continue;
+        const a = Math.min(1, v);
+        ctx.fillStyle = `rgba(${sig}, ${a * (cores.escuro ? 0.16 : 0.13)})`;
+        ctx.fillRect(c * C + 1, r * C + 1, C - 1, C - 1);
+        const tam = 1 + a * 2.2;
+        ctx.fillStyle = `rgba(${sig}, ${0.25 + a * 0.75})`;
+        ctx.fillRect(c * C + C / 2 - tam / 2, r * C + C / 2 - tam / 2, tam, tam);
+      }
+    }
+
+    // peixes: um traço por célula, na direção em que nadam
+    ctx.font = `600 ${fs}px ${FONTE}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const meio = C / 2;
+    for (const p of peixes) {
+      if (!p.vivo) continue;
+      let a = p.ang % Math.PI; if (a < 0) a += Math.PI;
+      const ch = a < Math.PI / 8 || a > (Math.PI * 7) / 8 ? '-' : a < (Math.PI * 3) / 8 ? '\\' : a < (Math.PI * 5) / 8 ? '|' : '/';
+      const c = Math.floor(p.x / C), r = Math.floor(p.y / C);
+      const brilha = p.curva > 0.09;
+      ctx.fillStyle = brilha
+        ? `rgba(${sig}, 1)`
+        : `rgba(${cores.glyph}, ${(cores.escuro ? 0.55 : 0.5) * p.tom + p.alarme * 0.25})`;
+      ctx.fillText(brilha && p.curva > 0.18 ? '*' : ch, c * C + meio, r * C + meio + 0.5);
+    }
+
+    for (const k of tubaroes) desenharTubarao(k, t);
+    ctx.textAlign = 'start';
+    ctx.textBaseline = 'alphabetic';
+  }
+
+  // ---------- laço ----------
+  const rodando = () => ativo && !pausado && visivel && !reduzir.matches;
+  const redesenhar = () => { if (ativo && !rodando()) desenhar(performance.now()); };
+
+  function passo(dt, t) {
+    quadroN++;
+    if (mouse.ativo && mouse.px !== null) {
+      const d = Math.hypot(mouse.x - mouse.px, mouse.y - mouse.py);
+      const n = Math.min(8, Math.ceil(d / C));
+      for (let i = 1; i <= n; i++) depositar(mouse.px + (mouse.x - mouse.px) * (i / n), mouse.py + (mouse.y - mouse.py) * (i / n), 0.18);
+    }
+    mouse.px = mouse.ativo ? mouse.x : null; mouse.py = mouse.ativo ? mouse.y : null;
+    atualizarPeixes(dt, t);
+    atualizarTubaroes(dt, t);
+    atualizarRastro(dt);
+  }
+
+  function quadro(t) {
+    if (!rodando()) { loop = false; ultimo = 0; return; }
+    const dt = ultimo ? Math.min(3, (t - ultimo) / 16.67) : 1;
+    ultimo = t;
+    passo(dt, t);
+    desenhar(t);
+    requestAnimationFrame(quadro);
+  }
+
+  function talvezIniciar() {
+    if (rodando()) { if (!loop) { loop = true; requestAnimationFrame(quadro); } }
+    else redesenhar();
+  }
+
+  // quadro parado já assentado: simula alguns segundos antes de desenhar
+  function assentar() {
+    const t0 = performance.now();
+    for (let i = 0; i < 180; i++) passo(1, t0 + i * 16.67);
+  }
+
+  function medir() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight;
+    C = W < 720 ? 11 : 12;
+    fs = Math.round(C * 0.95);
+    cols = Math.ceil(W / C) + 1;
+    rows = Math.ceil(H / C) + 1;
+    // só a cena ativa mexe no canvas (as duas compartilham o mesmo elemento)
+    if (ativo) {
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+  }
+
+  function respingo(x, y) {
+    for (let a = 0; a < TAU; a += TAU / 16) {
+      depositar(x + Math.cos(a) * C * 1.5, y + Math.sin(a) * C * 1.5, 0.8);
+      depositar(x + Math.cos(a) * C * 3, y + Math.sin(a) * C * 3, 0.4);
+    }
+    depositar(x, y, 1.2);
+    for (const p of peixes) {
+      const dx = p.x - x, dy = p.y - y, d = Math.hypot(dx, dy);
+      if (d < 220 && d > 0.1) { const f = (1 - d / 220) * 4; p.vx += (dx / d) * f; p.vy += (dy / d) * f; p.alarme = 1; }
+    }
+    const agora = performance.now();
+    for (const k of tubaroes) k.curioso = { x, y, ate: agora + 3500 };
+  }
+
+  // ---------- API ----------
+  function iniciar(el, comecarAtivo = true) {
+    canvas = el;
+    ctx = canvas.getContext('2d');
+    root = document.documentElement;
+    reduzir = matchMedia('(prefers-reduced-motion: reduce)');
+    ativo = comecarAtivo;
+    lerCores();
+    medir();
+    prepararGrade();
+    popular();
+    if (reduzir.matches) assentar();
+
+    addEventListener('pointermove', e => {
+      mouse.x = e.clientX; mouse.y = e.clientY; mouse.ativo = e.pointerType !== 'touch';
+    }, { passive: true });
+    document.addEventListener('pointerleave', () => { mouse.ativo = false; });
+    addEventListener('blur', () => { mouse.ativo = false; });
+
+    canvas.addEventListener('pointerdown', e => {
+      if (!ativo) return;
+      respingo(e.clientX, e.clientY);
+      redesenhar();
+    });
+
+    let tm;
+    addEventListener('resize', () => {
+      clearTimeout(tm);
+      tm = setTimeout(() => {
+        medir(); prepararGrade(); popular();
+        if (reduzir.matches) assentar();
+        talvezIniciar();
+      }, 150);
+    });
+    document.addEventListener('visibilitychange', () => { visivel = !document.hidden; talvezIniciar(); });
+    reduzir.addEventListener('change', talvezIniciar);
+    if (document.fonts) document.fonts.ready.then(redesenhar);
+
+    talvezIniciar();
+  }
+
+  window.Oceano = {
+    iniciar,
+    ativar(v) {
+      ativo = v;
+      if (v) { lerCores(); medir(); prepararGrade(); popular(); if (reduzir.matches) assentar(); }
+      talvezIniciar();
+    },
+    atualizarCores() { lerCores(); prepararGrade(); redesenhar(); },
+    pausar(v) { pausado = v; talvezIniciar(); },
+    bolhas(x, y) { respingo(x, y); redesenhar(); },
+  };
+})();

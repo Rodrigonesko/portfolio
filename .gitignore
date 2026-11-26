@@ -1,0 +1,12 @@
+# skill e agentes instalados neste computador
+# (para reinstalar: npx impeccable install --project --providers=claude)
+.claude/skills/
+.claude/agents/
+.claude/settings.local.json
+.claude/launch.json
+
+# estado local do Impeccable
+.impeccable/hook.cache.json
+.impeccable/config.local.json
+.impeccable/live/sessions/
+.impeccable/live/annotations/
