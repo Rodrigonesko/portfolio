@@ -30,7 +30,7 @@ Código mais operação: Rodrigo desenvolve o software e também administra a in
 
 ## Capabilities and Constraints
 
-- Hoje o site é HTML, CSS e JavaScript puros, sem build (`index.html`, `oceano.js`, `dossel.js`, `jardim.js`). Manter assim não foi declarado obrigatório.
+- Hoje o site é HTML, CSS e JavaScript puros, sem build (`index.html`, `oceano.js`, `dossel.js`, `jardim.js`, `fluxo.js`). Manter assim não foi declarado obrigatório.
 - Dependências externas: Google Fonts e a API `github-contributions-api.jogruber.de` para o mapa de contribuições (com mensagem alternativa quando falha).
 - Tema, perfil e cena escolhidos ficam salvos em `localStorage`.
 - Comentários `EDITAR` em `index.html` marcam o conteúdo que ainda precisa ser preenchido.
