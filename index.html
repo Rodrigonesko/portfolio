@@ -572,6 +572,43 @@
   .links a { text-underline-offset: 3px; text-decoration-color: var(--ink-faint); }
   .links a:hover { text-decoration-color: currentColor; }
 
+  .projetos-com-previa { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .projetos-com-previa .projeto { padding: 0; }
+  .projetos-com-previa .projeto::before { content: none; }
+  .projeto-previa {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 5 / 2;
+    min-height: 128px;
+    margin: 0;
+    border-radius: 17px 17px 0 0;
+    border-bottom: 1px solid var(--line);
+    background-color: var(--paper);
+    background-image: radial-gradient(circle, rgba(var(--signal-rgb), .24) 1px, transparent 1px);
+    background-size: 16px 16px;
+    color: var(--signal);
+  }
+  .projeto-previa pre {
+    margin: 0;
+    font: 500 clamp(.625rem, 1.5vw, .875rem)/1.3 var(--mono);
+    background: var(--paper);
+    box-shadow: 0 0 0 6px var(--paper);
+  }
+  img.projeto-previa {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+  }
+  .projeto-conteudo {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 20px clamp(16px, 3vw, 24px);
+  }
+  .projeto-conteudo .tags { margin-bottom: 0; }
+  .projeto-conteudo .links { margin-top: 12px; }
+
   /* ---------- stack ---------- */
   .stack { padding: 8px 36px; }
   .stack dl { margin: 0; }
@@ -870,30 +907,67 @@
   </section>
 
   <!-- ===================== PROJETOS ===================== -->
-  <!-- EDITAR: troque pelos seus projetos reais -->
   <section id="projetos" aria-labelledby="t-proj" data-so="pro">
     <header class="cabeca">
       <h2 id="t-proj">Projetos</h2>
-      <p class="sub">Alguns sistemas que construí, do protótipo à produção.</p>
+      <p class="sub">Este portfólio e exemplos de integração, aplicações web e infraestrutura.</p>
     </header>
-    <div class="projetos">
-      <article class="painel projeto destaque">
-        <h3>Hub de integrações de comunicação</h3>
-        <p>Serviço que centraliza o envio e o recebimento de mensagens entre canais diferentes, com fila, novas tentativas automáticas e registro de cada entrega.</p>
-        <ul class="tags"><li>TypeScript</li><li>Node.js</li><li>Filas</li><li>Webhooks</li></ul>
-        <div class="links"><a href="#">Código</a><a href="#">Ver detalhes</a></div>
+    <div class="projetos projetos-com-previa">
+      <!-- EDITAR: substitua os três exemplos e suas ilustrações pelos projetos reais. -->
+      <article class="painel projeto">
+        <figure class="projeto-previa" role="img" aria-label="Diagrama de três canais conectados a uma fila de mensagens">
+          <pre aria-hidden="true">
+[ ... ] --+   +---------+
+[ ... ] --+--&gt;| # # # # |--&gt;
+[ ... ] --+   +---------+</pre>
+        </figure>
+        <div class="projeto-conteudo">
+          <h3>Hub de integrações de comunicação</h3>
+          <p>Serviço que centraliza o envio e o recebimento de mensagens entre canais diferentes, com fila, novas tentativas automáticas e registro de cada entrega.</p>
+          <ul class="tags"><li>TypeScript</li><li>Node.js</li><li>Filas</li><li>Webhooks</li></ul>
+        </div>
       </article>
       <article class="painel projeto">
-        <h3>Painel corporativo interno</h3>
-        <p>Aplicação web para o time acompanhar processos e indicadores num só lugar, no lugar de planilhas soltas.</p>
-        <ul class="tags"><li>React</li><li>API REST</li><li>SQL</li></ul>
-        <div class="links"><a href="#">Código</a></div>
+        <figure class="projeto-previa" role="img" aria-label="Painel ilustrado com lista de processos e gráfico de indicadores">
+          <pre aria-hidden="true">
++-----------------------+
+| . . .                 |
++-----------+-----------+
+| [x] ----- |       # # |
+| [x] ----  |   #   # # |
+| [ ] ----- | # # # # # |
++-----------+-----------+</pre>
+        </figure>
+        <div class="projeto-conteudo">
+          <h3>Painel corporativo interno</h3>
+          <p>Aplicação web para o time acompanhar processos e indicadores num só lugar, no lugar de planilhas soltas.</p>
+          <ul class="tags"><li>React</li><li>API REST</li><li>SQL</li></ul>
+        </div>
       </article>
       <article class="painel projeto">
-        <h3>Automação de infraestrutura</h3>
-        <p>Scripts e serviços que cuidam de backups, monitoramento e criação de acessos sem trabalho manual.</p>
-        <ul class="tags"><li>Node.js</li><li>Docker</li><li>Linux</li></ul>
-        <div class="links"><a href="#">Código</a></div>
+        <figure class="projeto-previa" role="img" aria-label="Terminal ilustrado com tarefas de infraestrutura concluídas">
+          <pre aria-hidden="true">
++-----------------------+
+| $ ./rotinas           |
+| [ok] backup           |
+| [ok] monitoramento    |
+| [ok] acessos          |
++-----------------------+</pre>
+        </figure>
+        <div class="projeto-conteudo">
+          <h3>Automação de infraestrutura</h3>
+          <p>Scripts e serviços que cuidam de backups, monitoramento e criação de acessos sem trabalho manual.</p>
+          <ul class="tags"><li>Node.js</li><li>Docker</li><li>Linux</li></ul>
+        </div>
+      </article>
+      <article class="painel projeto">
+        <img class="projeto-previa" src="imagens/portfolio.webp" width="960" height="384" alt="Página inicial do portfólio no tema Oceano, com a cena em caracteres ao fundo" decoding="async">
+        <div class="projeto-conteudo">
+          <h3>Este portfólio</h3>
+          <p>Site com dois perfis e três cenas interativas. Peixes, aves e bambus são desenhados com caracteres em um canvas e reagem ao cursor.</p>
+          <ul class="tags"><li>HTML</li><li>CSS</li><li>JavaScript</li><li>Canvas</li></ul>
+          <div class="links"><a href="https://github.com/Rodrigonesko/portfolio" target="_blank" rel="noopener">Código do portfólio</a></div>
+        </div>
       </article>
     </div>
   </section>
