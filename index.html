@@ -603,7 +603,9 @@
     text-shadow: 0 0 2px var(--paper), 0 0 8px var(--paper);
   }
 
-  [data-cena="oceano"] footer { padding-bottom: 96px; }
+  /* espaço no fim para os caranguejos do Oceano; o clique passa pelo rodapé até a cena */
+  [data-cena="oceano"] footer { padding-bottom: 132px; pointer-events: none; }
+  [data-cena="oceano"] footer p { pointer-events: auto; }
 
   /* ---------- responsivo ---------- */
   /* quando a margem lateral fica em 16px, o véu não pode passar dela (criaria rolagem horizontal) */
@@ -697,7 +699,7 @@
     <div class="cena-menu" id="cena-menu" role="menu" aria-label="Temas" hidden>
       <button type="button" role="menuitemradio" aria-checked="false" data-cena-btn="oceano">
         <span class="amostra oceano" aria-hidden="true"></span>
-        <span><strong>Oceano</strong><small>Cardumes e tubarões vistos de cima</small></span>
+        <span><strong>Oceano</strong><small>Tubarões, baleia, polvo e águas-vivas</small></span>
       </button>
       <button type="button" role="menuitemradio" aria-checked="false" data-cena-btn="dossel">
         <span class="amostra dossel" aria-hidden="true"></span>
@@ -1016,7 +1018,7 @@
     <div class="projetos">
       <article class="painel projeto destaque">
         <h3>Este portfólio</h3>
-        <p>HTML, CSS e cenas em ASCII desenhadas em canvas no fundo, uma para cada tema. No Oceano, os peixes fogem do cursor e um clique faz um respingo que espalha o cardume e chama os tubarões. No Dossel, um tucano observa do galho enquanto as aves menores desviam do cursor. No Matcha, o cursor vira vento entre os bambus, e no fim da página aparece um jardim zen.</p>
+        <p>HTML, CSS e cenas em ASCII desenhadas em canvas no fundo, uma para cada tema. No Oceano, os peixes fogem do cursor e um clique faz um respingo que espalha o cardume e chama os tubarões. Em volta deles nadam uma baleia, um polvo e águas-vivas, e caranguejos passeiam no fim da página. No Dossel, um tucano observa do galho enquanto as aves menores desviam do cursor. No Matcha, o cursor vira vento entre os bambus, e no fim da página aparece um jardim zen.</p>
         <ul class="tags"><li>HTML</li><li>CSS</li><li>Canvas</li><li>ASCII</li></ul>
         <div class="links"><a href="https://github.com/Rodrigonesko" target="_blank" rel="noopener">Código</a></div>
       </article>
@@ -1059,6 +1061,7 @@
 
 <footer><p>© <span id="ano">2026</span> Rodrigo Onesko Dias. <span data-so-animando><span data-cena-so="oceano">Clique no fundo para espalhar o cardume.</span><span data-cena-so="dossel">Toque no fundo para levantar o bando.</span><span data-cena-so="matcha">Clique no fundo para sacudir os bambus.</span></span> <span data-so-pausado>A animação do fundo está pausada.</span></p></footer>
 
+<script src="oceano-especies.js"></script>
 <script src="oceano.js"></script>
 <script src="dossel.js"></script>
 <script src="jardim.js"></script>

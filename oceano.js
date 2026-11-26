@@ -6,7 +6,8 @@
  *   2. um rastro que se espalha pelas células por onde algo nada, acendendo-as na cor do tema;
  *   3. cardumes de peixes desenhados como traços, um por célula, que brilham em curvas fechadas;
  *   4. tubarões rasterizados célula a célula: blocos sombreados pela luz e caracteres mais densos na sombra,
- *      com uma espinha que ondula enquanto nadam.
+ *      com uma espinha que ondula enquanto nadam;
+ *   5. baleia, polvo, águas-vivas e caranguejos, em oceano-especies.js, sobre a mesma grade.
  *
  * Os tubarões caçam; o alarme corre pelo cardume e todos fogem juntos. Peixes comidos voltam depois,
  * entrando pelas bordas. O cursor também assusta os peixes e deixa rastro; um clique faz um respingo
@@ -44,6 +45,10 @@
   let peixes = [], escolas = [], tubaroes = [];
   let mouse = { x: -1e4, y: -1e4, ativo: false, px: null, py: null };
   let pausado = false, visivel = true, loop = false, ultimo = 0, ativo = true, quadroN = 0;
+  let fauna = null, alturaPagina = 0;
+  // células de pele já desenhadas, guardadas numa folha só: copiar é bem mais barato que escrever o texto de novo
+  const LADO_FOLHA = 1024;
+  let folha = null, folhaCtx = null, selos = new Map(), ladoSelo = 0;
 
   // ---------- cores, grade e rastro ----------
   function hexParaRgb(h) {
@@ -63,6 +68,7 @@
   }
 
   function prepararGrade() {
+    limparSelos(); // cores ou tamanho da célula podem ter mudado
     grade = document.createElement('canvas');
     grade.width = Math.ceil(W * dpr); grade.height = Math.ceil(H * dpr);
     const g = grade.getContext('2d');
@@ -129,14 +135,28 @@
     }
   }
 
-  function novoTubarao(fator) {
-    const L = (W < 720 ? 270 : Math.max(340, Math.min(640, W * 0.46))) * fator;
+  // corpo com espinha: tubarões e baleia
+  function novoNadador(L, x, y, dir) {
     const K = 20;
     const seg = L / (K - 1);
-    const x = rnd(W * 0.2, W * 0.8), y = rnd(H * 0.2, H * 0.8), dir = rnd(0, TAU);
     const nos = [];
     for (let i = 0; i < K; i++) nos.push({ x: x - Math.cos(dir) * seg * i, y: y - Math.sin(dir) * seg * i });
-    return { L, K, seg, nos, dir, vel: 0.8, fase: Math.random() * TAU, fome: rnd(0.2, 0.6), curioso: null, vagar: Math.random() * 100 };
+    return { L, K, seg, nos, dir, vel: 0.8, fase: Math.random() * TAU };
+  }
+
+  function novoTubarao(fator) {
+    const L = (W < 720 ? 270 : Math.max(340, Math.min(640, W * 0.46))) * fator;
+    const k = novoNadador(L, rnd(W * 0.2, W * 0.8), rnd(H * 0.2, H * 0.8), rnd(0, TAU));
+    return Object.assign(k, { fome: rnd(0.2, 0.6), curioso: null, vagar: Math.random() * 100 });
+  }
+
+  // a espinha segue a cabeça
+  function seguirEspinha(k) {
+    for (let i = 1; i < k.K; i++) {
+      const a = k.nos[i - 1], b = k.nos[i];
+      const dx = a.x - b.x, dy = a.y - b.y, d = Math.hypot(dx, dy) || 1;
+      b.x = a.x - (dx / d) * k.seg; b.y = a.y - (dy / d) * k.seg;
+    }
   }
 
   function popular() {
@@ -146,6 +166,7 @@
     tubaroes = W < 720 ? [novoTubarao(1)] : [novoTubarao(1), novoTubarao(0.72)];
     rastro = new Float32Array(cols * rows);
     rastroTmp = new Float32Array(cols * rows);
+    fauna.popular();
   }
 
   // ---------- peixes ----------
@@ -160,6 +181,7 @@
     }
     for (const s of soma.values()) { s.x /= s.n; s.y /= s.n; s.vx /= s.n; s.vy /= s.n; }
 
+    const obstaculos = fauna.obstaculos();
     for (const p of peixes) {
       if (!p.vivo) continue;
       const e = p.escola, s = soma.get(e);
@@ -198,6 +220,13 @@
             medo = Math.max(medo, f);
           }
         }
+      }
+      // os outros animais são contornados sem pânico
+      for (const o of obstaculos) {
+        const dx = p.x - o.x, dy = p.y - o.y;
+        if (Math.abs(dx) >= o.R || Math.abs(dy) >= o.R) continue;
+        const d = Math.hypot(dx, dy);
+        if (d < o.R && d > 0.1) { const f = (1 - d / o.R) * o.f; ax += (dx / d) * f; ay += (dy / d) * f; }
       }
       if (mouse.ativo) {
         const dx = p.x - mouse.x, dy = p.y - mouse.y, d = Math.hypot(dx, dy);
@@ -289,18 +318,13 @@
       k.vel += (vel - k.vel) * 0.03 * dt;
       cab.x += Math.cos(k.dir) * k.vel * dt;
       cab.y += Math.sin(k.dir) * k.vel * dt;
-      // a espinha segue a cabeça
-      for (let i = 1; i < k.K; i++) {
-        const a = k.nos[i - 1], b = k.nos[i];
-        const dx = a.x - b.x, dy = a.y - b.y, d = Math.hypot(dx, dy) || 1;
-        b.x = a.x - (dx / d) * k.seg; b.y = a.y - (dy / d) * k.seg;
-      }
+      seguirEspinha(k);
       k.fase += (0.05 + k.vel * 0.05) * dt;
       if (quadroN % 2 === 0) for (let i = 2; i < k.K; i += 3) depositar(k.nos[i].x, k.nos[i].y, 0.09);
     }
   }
 
-  // ---------- desenho dos tubarões ----------
+  // ---------- desenho dos animais ----------
   // meia-largura vista de cima, em fração do comprimento (s: 0 focinho → 1 cauda)
   function meiaLargura(s) {
     if (s < 0.09) return 0.078 * Math.pow(Math.sin(((s / 0.09) * Math.PI) / 2), 0.8);
@@ -321,43 +345,122 @@
     return false;
   }
 
-  function espinhaOndulada(k) {
+  const TUBARAO = {
+    onda: 0.04, margem: 0.26, uFim: 1.4, fim: 1.08,
+    olhoS: 0.07, olhoAfasta: 0.55, olho: 'o',
+    meiaLargura,
+    nadadeira: naNadadeira,
+    luzNadadeira: (d, hw, L) => 0.4 + clamp(1 - (d - hw) / (0.2 * L), 0, 1) * 0.25,
+    marca(c, r, tipo, s, nn) {
+      const crista = tipo === 1 && Math.abs(nn) < 0.16 && s > 0.28 && s < 0.5;
+      return crista ? CRISTA[Math.floor(hash(c, r, 3) * CRISTA.length)] : undefined;
+    },
+  };
+
+  function espinhaOndulada(k, onda) {
     const P = [];
     for (let i = 0; i < k.K; i++) {
       const s = i / (k.K - 1);
       const a = k.nos[Math.max(0, i - 1)], b = k.nos[Math.min(k.K - 1, i + 1)];
       const dx = a.x - b.x, dy = a.y - b.y, d = Math.hypot(dx, dy) || 1;
       const nx = -dy / d, ny = dx / d;
-      const amp = k.L * 0.04 * Math.pow(s, 1.6) * (0.6 + k.vel * 0.4);
+      const amp = k.L * onda * Math.pow(s, 1.6) * (0.6 + k.vel * 0.4);
       const off = Math.sin(k.fase - s * TAU * 0.85) * amp;
       P.push({ x: k.nos[i].x + nx * off, y: k.nos[i].y + ny * off, nx, ny });
     }
     return P;
   }
 
-  function desenharTubarao(k, t) {
-    const P = espinhaOndulada(k);
+  // devolve a posição, na folha, da célula com este bloco e este caractere (desenha na primeira vez)
+  function selo(ch, aBloco, aTexto, raro) {
+    const iB = Math.round(aBloco * 64), iT = Math.round(aTexto * 32);
+    const chave = ((ch.charCodeAt(0) * 128 + iB) * 64 + iT) * 2 + (raro ? 1 : 0);
+    let i = selos.get(chave);
+    const porLinha = Math.floor(LADO_FOLHA / ladoSelo);
+    if (i === undefined) {
+      if (selos.size >= porLinha * porLinha) limparSelos();
+      i = selos.size;
+      selos.set(chave, i);
+      const g = folhaCtx, e = ladoSelo / C;
+      g.setTransform(e, 0, 0, e, (i % porLinha) * ladoSelo, Math.floor(i / porLinha) * ladoSelo);
+      g.fillStyle = `rgba(${cores.glyph}, ${iB / 64})`;
+      g.fillRect(1, 1, C - 1, C - 1);
+      const cor = raro ? cores.signal : cores.escuro ? cores.paperRgb : cores.glyph;
+      g.fillStyle = `rgba(${cor}, ${iT / 32})`;
+      g.font = `600 ${fs}px ${FONTE}`;
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillText(ch, C / 2, C / 2 + 0.5);
+    }
+    return i;
+  }
+
+  function limparSelos() {
+    if (!folha) {
+      folha = document.createElement('canvas');
+      folha.width = folha.height = LADO_FOLHA;
+      folhaCtx = folha.getContext('2d');
+    }
+    folhaCtx.setTransform(1, 0, 0, 1, 0, 0);
+    folhaCtx.clearRect(0, 0, LADO_FOLHA, LADO_FOLHA);
+    selos.clear();
+    ladoSelo = Math.round(C * dpr);
+  }
+
+  // uma célula de pele: bloco sombreado e caractere. tipo: 1 corpo, 2 borda, 3 nadadeira
+  function pintar(c, r, tipo, luz, tick, ch) {
+    const cintila = hash(c, r, tick) * 0.12 - 0.06;
+    const escuro = clamp(1 - luz + cintila, 0, 1);
+
+    // bloco de fundo da célula
+    const aBloco = cores.escuro ? 0.08 + luz * 0.4 : 0.05 + escuro * 0.34;
+
+    // caractere
+    if (!ch) {
+      if (tipo === 1) ch = PELE[Math.floor(escuro * (PELE.length - 0.01))];
+      else if (tipo === 2) ch = BORDA[Math.floor(hash(c, r, 5) * BORDA.length)];
+      else ch = NADADEIRA[Math.floor(hash(c, r, 9) * NADADEIRA.length)];
+    }
+
+    const raro = tipo === 1 && hash(c, r, tick >> 2) > 0.985;
+    const aTexto = raro ? 0.95 : cores.escuro ? 0.55 + luz * 0.4 : tipo === 2 ? 0.3 : 0.32 + escuro * 0.58;
+    const i = selo(ch, tipo === 2 ? aBloco * 0.45 : tipo === 3 ? aBloco * 0.7 : aBloco, aTexto, raro);
+    const porLinha = Math.floor(LADO_FOLHA / ladoSelo);
+    ctx.drawImage(folha, (i % porLinha) * ladoSelo, Math.floor(i / porLinha) * ladoSelo, ladoSelo, ladoSelo, c * C, r * C, C, C);
+  }
+
+  function desenharNadador(k, t, forma) {
+    const P = espinhaOndulada(k, forma.onda);
     const L = k.L;
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     for (const p of P) { x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); }
-    const marg = L * 0.26;
+    const marg = L * forma.margem;
     const c0 = Math.max(0, Math.floor((x0 - marg) / C)), c1 = Math.min(cols - 1, Math.ceil((x1 + marg) / C));
     const r0 = Math.max(0, Math.floor((y0 - marg) / C)), r1 = Math.min(rows - 1, Math.ceil((y1 + marg) / C));
     // luz vindo de cima e da esquerda
     const lx = -0.45, ly = -0.55, lz = 0.7;
     const tick = Math.floor(t / 140);
     const meio = C / 2;
+    // além desta distância dos nós não há corpo nem nadadeira
+    const alcance = marg + k.seg * forma.uFim;
 
     for (let r = r0; r <= r1; r++) {
       for (let c = c0; c <= c1; c++) {
         const px = c * C + meio, py = r * C + meio;
+        // longe do animal: pula de uma vez as células que certamente estão vazias
+        let perto = Infinity;
+        for (let j = P.length - 1; j >= 0; j -= 2) {
+          const d2 = (px - P[j].x) * (px - P[j].x) + (py - P[j].y) * (py - P[j].y);
+          if (d2 < perto) perto = d2;
+        }
+        if (perto > alcance * alcance) { c += Math.floor((Math.sqrt(perto) - alcance) / C); continue; }
         // ponto mais próximo da espinha
         let melhor = Infinity, sMelhor = 0, lado = 0, nxM = 0, nyM = 0;
         for (let j = 0; j < P.length - 1; j++) {
           const a = P[j], b = P[j + 1];
           const ex = b.x - a.x, ey = b.y - a.y, l2 = ex * ex + ey * ey || 1;
           let u = ((px - a.x) * ex + (py - a.y) * ey) / l2;
-          u = clamp(u, j === 0 ? -0.6 : 0, j === P.length - 2 ? 1.4 : 1);
+          u = clamp(u, j === 0 ? -0.6 : 0, j === P.length - 2 ? forma.uFim : 1);
           const qx = a.x + ex * u, qy = a.y + ey * u;
           const d2 = (px - qx) * (px - qx) + (py - qy) * (py - qy);
           if (d2 < melhor) {
@@ -368,60 +471,40 @@
           }
         }
         const s = sMelhor;
-        if (s < -0.02 || s > 1.08) continue;
+        if (s < -0.02 || s > forma.fim) continue;
         const d = Math.sqrt(melhor);
-        const hw = meiaLargura(clamp(s, 0, 1)) * L;
+        const hw = forma.meiaLargura(clamp(s, 0, 1)) * L;
         const n = d / Math.max(hw, 0.5);
         const e = (d - hw) / L;
 
         let tipo = 0; // 1 corpo, 2 borda, 3 nadadeira
         if (n <= 0.82 && s <= 1) tipo = 1;
         else if (n <= 1.08 && s <= 1) tipo = 2;
-        else if (naNadadeira(s, Math.max(0, e))) tipo = 3;
+        else if (forma.nadadeira(s, Math.max(0, e), d / L, k)) tipo = 3;
         else continue;
-        const fin = 0.2 * L;
 
         // sombreamento: a seção do corpo tratada como um cilindro iluminado
         const nn = clamp(n, 0, 1) * lado;
         const sx = nxM * nn, sy = nyM * nn, sz = Math.sqrt(Math.max(0, 1 - nn * nn));
-        let luz = clamp(sx * lx + sy * ly + sz * lz, 0, 1);
-        if (tipo === 3) luz = 0.4 + clamp(1 - (d - hw) / fin, 0, 1) * 0.25;
-        const cintila = hash(c, r, tick) * 0.12 - 0.06;
-        const escuro = clamp(1 - luz + cintila, 0, 1);
+        const luz = tipo === 3 ? forma.luzNadadeira(d, hw, L) : clamp(sx * lx + sy * ly + sz * lz, 0, 1);
 
-        // bloco de fundo da célula
-        const aBloco = cores.escuro ? 0.08 + luz * 0.4 : 0.05 + escuro * 0.34;
-        ctx.fillStyle = `rgba(${cores.glyph}, ${tipo === 2 ? aBloco * 0.45 : tipo === 3 ? aBloco * 0.7 : aBloco})`;
-        ctx.fillRect(c * C + 1, r * C + 1, C - 1, C - 1);
-
-        // caractere
-        let ch;
-        if (tipo === 1) {
-          const crista = Math.abs(nn) < 0.16 && s > 0.28 && s < 0.5;
-          ch = crista ? CRISTA[Math.floor(hash(c, r, 3) * CRISTA.length)] : PELE[Math.floor(escuro * (PELE.length - 0.01))];
-        } else if (tipo === 2) ch = BORDA[Math.floor(hash(c, r, 5) * BORDA.length)];
-        else ch = NADADEIRA[Math.floor(hash(c, r, 9) * NADADEIRA.length)];
-
-        const raro = tipo === 1 && hash(c, r, tick >> 2) > 0.985;
-        if (raro) ctx.fillStyle = `rgba(${cores.signal}, 0.95)`;
-        else if (cores.escuro) ctx.fillStyle = `rgba(${cores.paperRgb}, ${0.55 + luz * 0.4})`;
-        else ctx.fillStyle = `rgba(${cores.glyph}, ${tipo === 2 ? 0.3 : 0.32 + escuro * 0.58})`;
-        ctx.fillText(ch, px, py + 0.5);
+        pintar(c, r, tipo, luz, tick, forma.marca(c, r, tipo, s, nn, hash));
       }
     }
 
     // olhos
-    const iO = Math.round(0.07 * (P.length - 1));
-    const o = P[iO], hwO = meiaLargura(0.07) * L * 0.55;
+    const iO = Math.round(forma.olhoS * (P.length - 1));
+    const o = P[iO], hwO = forma.meiaLargura(forma.olhoS) * L * forma.olhoAfasta;
     ctx.fillStyle = `rgb(${cores.signal})`;
     for (const lado of [1, -1]) {
       const c = Math.floor((o.x + o.nx * hwO * lado) / C), r = Math.floor((o.y + o.ny * hwO * lado) / C);
-      ctx.fillText('o', c * C + meio, r * C + meio + 0.5);
+      ctx.fillText(forma.olho, c * C + meio, r * C + meio + 0.5);
     }
   }
 
   // ---------- desenho geral ----------
   function desenhar(t) {
+    if (!grade.width || !grade.height) return; // janela ainda sem tamanho
     ctx.globalAlpha = 1;
     ctx.drawImage(grade, 0, 0, W, H);
 
@@ -440,10 +523,14 @@
       }
     }
 
-    // peixes: um traço por célula, na direção em que nadam
     ctx.font = `600 ${fs}px ${FONTE}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
+    // do mais fundo para o mais raso: baleia, polvo, peixes, águas-vivas, tubarões
+    fauna.desenharFundo(t);
+    fauna.desenharMeio(t);
+
+    // peixes: um traço por célula, na direção em que nadam
     const meio = C / 2;
     for (const p of peixes) {
       if (!p.vivo) continue;
@@ -457,7 +544,9 @@
       ctx.fillText(brilha && p.curva > 0.18 ? '*' : ch, c * C + meio, r * C + meio + 0.5);
     }
 
-    for (const k of tubaroes) desenharTubarao(k, t);
+    fauna.desenharFrente(t);
+    for (const k of tubaroes) desenharNadador(k, t, TUBARAO);
+    fauna.desenharCaranguejos(t);
     ctx.textAlign = 'start';
     ctx.textBaseline = 'alphabetic';
   }
@@ -476,6 +565,7 @@
     mouse.px = mouse.ativo ? mouse.x : null; mouse.py = mouse.ativo ? mouse.y : null;
     atualizarPeixes(dt, t);
     atualizarTubaroes(dt, t);
+    fauna.atualizar(dt, t);
     atualizarRastro(dt);
   }
 
@@ -514,6 +604,9 @@
     }
   }
 
+  // fim da página: os caranguejos do rodapé acompanham a rolagem
+  function lerPagina() { alturaPagina = document.documentElement.scrollHeight; }
+
   function respingo(x, y) {
     for (let a = 0; a < TAU; a += TAU / 16) {
       depositar(x + Math.cos(a) * C * 1.5, y + Math.sin(a) * C * 1.5, 0.8);
@@ -526,6 +619,7 @@
     }
     const agora = performance.now();
     for (const k of tubaroes) k.curioso = { x, y, ate: agora + 3500 };
+    fauna.respingo(x, y);
   }
 
   // ---------- API ----------
@@ -537,9 +631,21 @@
     ativo = comecarAtivo;
     lerCores();
     medir();
+    lerPagina();
     prepararGrade();
+    // o que oceano-especies.js enxerga do oceano
+    fauna = window.OceanoEspecies({
+      get ctx() { return ctx; }, get W() { return W; }, get H() { return H; },
+      get C() { return C; }, get fs() { return fs; }, get cols() { return cols; }, get rows() { return rows; },
+      get cores() { return cores; }, get mouse() { return mouse; }, get quadro() { return quadroN; },
+      get chao() { return alturaPagina - scrollY; },
+      fonte: FONTE, hash, depositar, pintar, novoNadador, seguirEspinha, desenharNadador,
+    });
     popular();
     if (reduzir.matches) assentar();
+
+    addEventListener('scroll', () => redesenhar(), { passive: true });
+    if ('ResizeObserver' in window) new ResizeObserver(() => { lerPagina(); redesenhar(); }).observe(document.body);
 
     addEventListener('pointermove', e => {
       mouse.x = e.clientX; mouse.y = e.clientY; mouse.ativo = e.pointerType !== 'touch';
@@ -564,7 +670,7 @@
     });
     document.addEventListener('visibilitychange', () => { visivel = !document.hidden; talvezIniciar(); });
     reduzir.addEventListener('change', talvezIniciar);
-    if (document.fonts) document.fonts.ready.then(redesenhar);
+    if (document.fonts) document.fonts.ready.then(() => { limparSelos(); redesenhar(); });
 
     talvezIniciar();
   }
@@ -573,7 +679,7 @@
     iniciar,
     ativar(v) {
       ativo = v;
-      if (v) { lerCores(); medir(); prepararGrade(); popular(); if (reduzir.matches) assentar(); }
+      if (v) { lerCores(); medir(); lerPagina(); prepararGrade(); popular(); if (reduzir.matches) assentar(); }
       talvezIniciar();
     },
     atualizarCores() { lerCores(); prepararGrade(); redesenhar(); },
