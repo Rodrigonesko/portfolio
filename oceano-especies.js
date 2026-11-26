@@ -24,8 +24,10 @@
 
   // ---------- formato da baleia (jubarte vista de cima) ----------
   const NADADEIRA_BALEIA = 0.23;
+  // A baleia bate a cauda para cima e para baixo. Vista de cima, a nadadeira caudal encurta
+  // (escorço) quando inclina e fica clara quando sobe, escura quando desce; o pedúnculo acompanha.
   const BALEIA = {
-    onda: 0.014, margem: 0.36, uFim: 3, fim: 1.1,
+    onda: 0.007, margem: 0.36, uFim: 3, fim: 1.1,
     olhoS: 0.19, olhoAfasta: 0.78, olho: 'o',
     meiaLargura(s) {
       if (s < 0.14) return 0.085 * Math.pow(Math.sin(((s / 0.14) * Math.PI) / 2), 0.55);
@@ -34,20 +36,29 @@
       return 0.016 - 0.004 * clamp((s - 0.9) / 0.1, 0, 1);
     },
     nadadeira(s, e, lat, k) {
-      // peitorais muito longas, que remam devagar
+      // peitorais muito longas, que remam devagar no ritmo da cauda
       if (e < NADADEIRA_BALEIA) {
-        const centro = 0.27 + e * (1.05 + 0.16 * Math.sin(k.fase * 0.45));
+        const centro = 0.27 + e * (1.05 + 0.16 * Math.sin(k.batida * 0.5));
         const grossura = 0.008 + 0.042 * (1 - Math.pow(e / NADADEIRA_BALEIA, 2));
         if (Math.abs(s - centro) < grossura) return true;
       }
-      // cauda larga, com o entalhe no meio
+      // cauda larga, com o entalhe no meio, encurtada pela inclinação
       if (lat < 0.17) {
         const entalhe = lat < 0.028 ? 0.022 * (1 - lat / 0.028) : 0;
-        if (s > 0.9 + lat * 0.48 && s < 0.992 + lat * 0.5 - entalhe) return true;
+        const ini = 0.9 + lat * 0.48, fim = 0.992 + lat * 0.5 - entalhe;
+        const escorco = 0.45 + 0.55 * Math.abs(Math.cos(k.batida));
+        if (s > ini && s < ini + (fim - ini) * escorco) return true;
       }
       return false;
     },
-    luzNadadeira(d, hw, L) { return 0.62 + clamp(1 - (d - hw) / (0.2 * L), 0, 1) * 0.24; },
+    luzNadadeira(d, hw, L, s, k) {
+      if (s > 0.86) return clamp(0.5 + 0.32 * Math.sin(k.batida), 0, 1);
+      return 0.62 + clamp(1 - (d - hw) / (0.2 * L), 0, 1) * 0.24;
+    },
+    luzExtra(s, k) {
+      if (s < 0.6) return 0;
+      return 0.22 * Math.sin(k.batida - (s - 0.6) * 5) * suave(0.6, 0.95, s);
+    },
     marca(c, r, tipo, s, nn, hash) {
       const h = hash(c, r, 11);
       if (tipo === 3) return h > 0.86 ? 'o' : undefined; // cracas nas nadadeiras
@@ -72,21 +83,29 @@
       const estreito = W < 720;
       sopro = []; tinta = [];
 
-      const Lb = estreito ? W * 1.1 : clamp(W * 0.62, 520, 820);
+      // cada um reserva seu canto do mar (meio.reservar); os maiores escolhem primeiro
+      const Lb = estreito ? W * 0.95 : clamp(W * 0.5, 480, 680);
+      const casaB = meio.reservar(Lb * 0.3);
       const ang = Math.random() < 0.5 ? rnd(-0.35, 0.35) : Math.PI + rnd(-0.35, 0.35);
-      const b = meio.novoNadador(Lb, W * rnd(0.35, 0.65), H * rnd(0.55, 0.8), ang);
-      b.vel = 0.45;
-      b.vagar = Math.random() * 100;
-      b.proximoSopro = performance.now() + rnd(2500, 6000);
-      b.soprando = 0;
+      const b = meio.novoNadador(Lb, casaB.x + Math.cos(ang) * Lb * 0.4, casaB.y + Math.sin(ang) * Lb * 0.4, ang);
+      Object.assign(b, {
+        casa: casaB, vel: 0.4, vagar: Math.random() * 100, giro: 0, batida: rnd(0, TAU),
+        // mergulho: prof 0 na superfície, 1 no fundo
+        prof: 0.35, subindo: true, ciclo: rnd(300, 600),
+        proximoSopro: performance.now() + rnd(2500, 6000), soprando: 0,
+      });
+      casaB.dono = b;
       baleias = [b];
 
-      polvos = [novoPolvo(W * rnd(0.68, 0.85), H * rnd(0.22, 0.42))];
+      const Lp = estreito ? 160 : clamp(W * 0.19, 210, 290);
+      const casaP = meio.reservar(Lp * 0.45);
+      const polvo = novoPolvo(casaP.x, casaP.y, Lp);
+      polvo.casa = casaP; casaP.dono = polvo;
+      polvos = [polvo];
 
       const n = W < 1100 ? 2 : 3;
-      const faixas = [[0.06, 0.22], [0.78, 0.94], [0.4, 0.6]];
       aguas = [];
-      for (let i = 0; i < n; i++) aguas.push(novaAgua(W * rnd(...faixas[i]), H * rnd(0.2, 0.85), i));
+      for (let i = 0; i < n; i++) aguas.push(novaAgua(i));
 
       const nc = estreito ? 2 : W < 1100 ? 3 : 4;
       caranguejos = [];
@@ -109,20 +128,35 @@
       const { W, H } = meio;
       for (const k of baleias) {
         const cab = k.nos[0];
-        k.vagar += 0.004 * dt;
-        let alvo = k.dir + Math.sin(k.vagar) * 0.5 + Math.sin(k.vagar * 0.43 + 2) * 0.3;
-        // dá a volta quando a cabeça chega perto da borda; o corpo pode sair um pouco da tela
-        const mx = W * 0.12, my = H * 0.14;
-        if (cab.x < mx || cab.x > W - mx || cab.y < my || cab.y > H - my) alvo = Math.atan2(H / 2 - cab.y, W / 2 - cab.x);
-        k.dir += clamp(difAng(k.dir, alvo), -0.0055 * dt, 0.0055 * dt);
+        meio.mudarCasa(k.casa, t);
+        k.vagar += 0.003 * dt;
+        let alvo = k.dir + Math.sin(k.vagar) * 0.4 + Math.sin(k.vagar * 0.43 + 2) * 0.25;
+        // contorna bordas e vizinhos olhando à frente; o corpo pode sair um pouco da tela
+        alvo = meio.rumo(k, k.casa, cab.x, cab.y, alvo, k.L * 0.3, k.L * 0.18);
+        // curvas bem largas: a velocidade de giro muda devagar
+        const quer = clamp(difAng(k.dir, alvo) * 0.03, -0.0065, 0.0065);
+        k.giro += (quer - k.giro) * Math.min(1, 0.03 * dt);
+        k.dir += k.giro * dt;
+
+        // mergulho: sobe para respirar, sopra algumas vezes e desce de novo
+        k.ciclo -= dt;
+        if (k.ciclo <= 0) {
+          k.subindo = !k.subindo;
+          k.ciclo = k.subindo ? rnd(600, 900) : rnd(900, 1500);
+          if (k.subindo) k.proximoSopro = t + rnd(2500, 4000);
+        }
+        k.prof += ((k.subindo ? 0 : 1) - k.prof) * 0.006 * dt;
+        k.vel += (0.34 + k.prof * 0.14 - k.vel) * 0.02 * dt;
+
         cab.x += Math.cos(k.dir) * k.vel * dt;
         cab.y += Math.sin(k.dir) * k.vel * dt;
         meio.seguirEspinha(k);
-        k.fase += 0.028 * dt;
-        if (meio.quadro % 3 === 0) for (let i = 4; i < k.K; i += 4) depositar(k.nos[i].x, k.nos[i].y, 0.07);
+        k.batida += (0.026 + k.vel * 0.02) * dt;
+        k.fase += 0.012 * dt;
+        if (meio.quadro % 3 === 0) for (let i = 4; i < k.K; i += 4) depositar(k.nos[i].x, k.nos[i].y, 0.07 * (1 - k.prof * 0.75));
 
-        // sopro: um jato curto saindo do alto da cabeça
-        if (t > k.proximoSopro) { k.soprando = 34; k.proximoSopro = t + rnd(9000, 16000); }
+        // sopro: um jato curto saindo do alto da cabeça, só quando está na superfície
+        if (k.prof < 0.2 && t > k.proximoSopro) { k.soprando = 34; k.proximoSopro = t + rnd(3500, 6000); }
         if (k.soprando > 0) {
           k.soprando -= dt;
           const o = k.nos[3];
@@ -161,9 +195,7 @@
     // =====================================================================
     const BRACOS = 8, ELOS = 11;
 
-    function novoPolvo(x, y) {
-      const { W } = meio;
-      const L = W < 720 ? 180 : clamp(W * 0.25, 240, 350);
+    function novoPolvo(x, y, L) {
       const k = { x, y, L, dir: rnd(0, TAU), vel: 0.4, ciclo: Math.random(), aperto: 0, susto: 0, proximaTinta: 0, vagar: Math.random() * 100, jorro: 0, bracos: [] };
       const seg = (L * 0.64) / (ELOS - 1);
       for (let i = 0; i < BRACOS; i++) {
@@ -192,6 +224,7 @@
     function atualizarPolvos(dt, t) {
       const { W, H, mouse } = meio;
       for (const k of polvos) {
+        meio.mudarCasa(k.casa, t);
         if (mouse.ativo && k.susto < 0.3 && Math.hypot(mouse.x - k.x, mouse.y - k.y) < k.L * 0.45) assustar(k, mouse.x, mouse.y, t);
         k.susto *= Math.pow(0.985, dt);
         if (k.jorro > 0) { k.jorro -= dt; soltarTinta(k, 4, 2.2); }
@@ -206,8 +239,7 @@
 
         let alvo = k.dir + Math.sin(k.vagar) * 0.8;
         if (k.susto > 0.25) alvo = k.fuga;
-        const m = k.L * 0.45;
-        if (k.x < m || k.x > W - m || k.y < m || k.y > H - m) alvo = Math.atan2(H / 2 - k.y, W / 2 - k.x);
+        alvo = meio.rumo(k, k.susto > 0.25 ? null : k.casa, k.x, k.y, alvo, k.L * 0.45, k.L * 0.4);
         k.dir += clamp(difAng(k.dir, alvo), -(0.012 + k.susto * 0.05) * dt, (0.012 + k.susto * 0.05) * dt);
         k.x += Math.cos(k.dir) * k.vel * dt;
         k.y += Math.sin(k.dir) * k.vel * dt;
@@ -332,10 +364,13 @@
     // =====================================================================
     // águas-vivas
     // =====================================================================
-    function novaAgua(x, y, i) {
+    function novaAgua(i) {
       const { W } = meio;
       const R = (W < 720 ? rnd(34, 44) : rnd(54, 74)) * (i === 2 ? 0.8 : 1);
-      const j = { x, y, R, dir: -Math.PI / 2 + rnd(-0.8, 0.8), vel: 0.2, ciclo: Math.random(), aperto: 0, vagar: Math.random() * 100, fios: [] };
+      // a casa da água-viva só marca onde ela está, para os outros escolherem lugar longe dela
+      const casa = meio.reservar(R * 1.8);
+      const j = { x: casa.x, y: casa.y, R, casa, dir: -Math.PI / 2 + rnd(-0.8, 0.8), vel: 0.2, ciclo: Math.random(), aperto: 0, vagar: Math.random() * 100, fios: [] };
+      casa.dono = j;
       refazerFios(j);
       return j;
     }
@@ -366,6 +401,8 @@
 
         let alvo = -Math.PI / 2 + Math.sin(j.vagar) * 1.1 + Math.sin(j.vagar * 0.41 + 3) * 0.6;
         if (perto) alvo = Math.atan2(j.y - mouse.y, j.x - mouse.x);
+        // desvia dos vizinhos; as bordas não importam, porque ela sai por um lado e volta pelo outro
+        else alvo = meio.rumo(j, null, j.x, j.y, alvo, j.R * 2.5, j.R * 2, { bordas: false });
         j.dir += clamp(difAng(j.dir, alvo), -(perto ? 0.05 : 0.008) * dt, (perto ? 0.05 : 0.008) * dt);
         const fx = Math.cos(j.dir), fy = Math.sin(j.dir);
         j.x += fx * j.vel * dt;
@@ -374,10 +411,11 @@
         // saiu da tela: volta pelo lado oposto
         const m = j.R * 3.4;
         let voltou = false;
-        if (j.y < -m) { j.y = H + m * 0.8; j.x = rnd(W * 0.08, W * 0.92); voltou = true; }
+        if (j.y < -m) { j.y = H + m * 0.8; j.x = meio.pontoLivre(j.R * 1.8, j.casa).x; voltou = true; }
         else if (j.y > H + m) { j.y = -m * 0.8; voltou = true; }
         if (j.x < -m) { j.x = W + m * 0.8; voltou = true; }
         else if (j.x > W + m) { j.x = -m * 0.8; voltou = true; }
+        j.casa.x = j.x; j.casa.y = j.y;
         if (voltou) { refazerFios(j); continue; }
 
         const largura = j.R * (1 - j.aperto * 0.24);
@@ -605,8 +643,11 @@
       // a baleia passa no fundo, por baixo de todos
       desenharFundo(t) {
         const { ctx, cores } = meio;
-        ctx.globalAlpha = cores.escuro ? 0.88 : 0.78;
-        for (const k of baleias) meio.desenharNadador(k, t, BALEIA);
+        // quanto mais funda, mais apagada
+        for (const k of baleias) {
+          ctx.globalAlpha = (cores.escuro ? 0.88 : 0.8) * (1 - k.prof * 0.6);
+          meio.desenharNadador(k, t, BALEIA);
+        }
         ctx.globalAlpha = 1;
         desenharSopro();
       },
@@ -618,6 +659,12 @@
         for (const j of aguas) desenharAgua(j, t);
       },
       desenharCaranguejos,
+      // onde cada bicho está, para os outros desviarem
+      corpos(lista) {
+        for (const k of baleias) for (const i of [1, 4, 7, 10, 13, 16]) lista.push({ dono: k, x: k.nos[i].x, y: k.nos[i].y, R: k.L * (i < 12 ? 0.17 : 0.12) });
+        for (const k of polvos) lista.push({ dono: k, x: k.x, y: k.y, R: k.L * 0.4 });
+        for (const j of aguas) lista.push({ dono: j, x: j.x - Math.cos(j.dir) * j.R * 0.8, y: j.y - Math.sin(j.dir) * j.R * 0.8, R: j.R * 1.8 });
+      },
       // o que os peixes contornam
       obstaculos() {
         const lista = [];
