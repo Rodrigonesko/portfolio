@@ -344,6 +344,11 @@
   .controles button:hover { color: var(--ink); }
   .controles svg { width: 15px; height: 15px; }
 
+  /* A página continua ocupando espaço para a rolagem da cena funcionar. */
+  [data-so-arte] :is(.pular, .topo, main, footer) { visibility: hidden; }
+  [data-so-arte] .controles { position: fixed; top: 16px; }
+  [data-so-arte] #arte-btn { background: var(--panel-solid); color: var(--ink); }
+
   /* seletor de tema */
   .seletor-cena { position: relative; }
   .amostra {
@@ -649,16 +654,23 @@
   @media (max-width: 940px) {
     :root :is(.cabeca, .hero-cabecalho, .hero-detalhes, footer p)::before { inset: -18px -16px; }
   }
-  /* menu centralizado e botões com rótulo só cabem lado a lado a partir de ~1260px: abaixo disso, só ícones */
-  @media (max-width: 1260px) {
+  /* Em telas intermediárias, os ícones deixam espaço para o menu central. */
+  @media (max-width: 1420px) {
     .controles { top: 18px; right: 16px; }
     .controles .rotulo { display: none; }
+    [data-so-arte] #arte-btn .rotulo { display: inline; }
     .controles > button, .seletor-cena > button { min-width: 44px; min-height: 44px; justify-content: center; }
   }
   /* sem espaço ao lado do menu: os botões vão para a linha de baixo e rolam com a página, sem cobrir conteúdo */
-  @media (max-width: 880px) {
+  @media (max-width: 960px) {
     .controles { position: absolute; top: 80px; }
     .seletor-cena .cena-menu { right: -50px; } /* alinha o menu com a borda direita do grupo */
+  }
+  @media (max-width: 960px), (min-width: 1120px) {
+    #arte-btn .rotulo { display: inline; }
+  }
+  @media (max-width: 360px) {
+    #arte-btn { padding-inline: 8px; }
   }
   /* alvos de 44px para dedo */
   @media (pointer: coarse), (max-width: 720px) {
@@ -724,6 +736,13 @@
 </div>
 
 <div class="controles">
+  <button type="button" id="arte-btn" aria-expanded="true" aria-controls="conteudo" aria-label="Ver arte ASCII" title="Ver arte ASCII" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path class="ico-arte" d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM15 12a3 3 0 1 0-6 0 3 3 0 0 0 6 0z"/>
+      <path class="ico-voltar" d="m10 6-6 6 6 6M4 12h16" hidden/>
+    </svg>
+    <span class="rotulo">Ver arte ASCII</span>
+  </button>
   <button type="button" id="pausar" title="Pausar animação do fundo">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path class="ico-pausa" d="M9 6v12M15 6v12"/><path class="ico-play" d="M8 5l11 7-11 7z" hidden/></svg>
     <span class="rotulo">Pausar</span>
@@ -1190,6 +1209,25 @@
   });
   aplicarRotuloTema();
 
+  // modo de visualização da arte
+  const bArte = document.getElementById('arte-btn');
+  let rolagemAntesDaArte = 0;
+  function mostrarSoArte(ativo) {
+    if (ativo) rolagemAntesDaArte = scrollY;
+    root.toggleAttribute('data-so-arte', ativo);
+    const rotulo = ativo ? 'Voltar ao site' : 'Ver arte ASCII';
+    bArte.querySelector('.rotulo').textContent = rotulo;
+    bArte.querySelector('.ico-arte').toggleAttribute('hidden', ativo);
+    bArte.querySelector('.ico-voltar').toggleAttribute('hidden', !ativo);
+    bArte.setAttribute('aria-expanded', String(!ativo));
+    bArte.setAttribute('aria-label', rotulo);
+    bArte.title = rotulo;
+    if (!ativo) scrollTo({ top: rolagemAntesDaArte, behavior: 'instant' });
+    bArte.focus({ preventScroll: true });
+  }
+  bArte.hidden = false;
+  bArte.addEventListener('click', () => mostrarSoArte(!root.hasAttribute('data-so-arte')));
+
   // seletor de tema (cena + paleta)
   const bCena = document.getElementById('cena-btn');
   const menuCena = document.getElementById('cena-menu');
@@ -1234,7 +1272,11 @@
       if (e.key === 'Tab') fecharMenu(false);
     });
   });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharMenu(true); });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (!menuCena.hidden) fecharMenu(true);
+    else if (root.hasAttribute('data-so-arte')) mostrarSoArte(false);
+  });
   document.addEventListener('pointerdown', e => { if (!e.target.closest('.seletor-cena')) fecharMenu(false); });
   marcarCena();
 
