@@ -1,0 +1,23 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-11-27T01:16:39.690Z",
+        "reason": "agente: o pedido foi basear o site no uiarc.dev, cuja fundacao usa Inter no corpo e Geist nos titulos"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-11-27T01:16:39.809Z",
+        "reason": "agente: falso positivo; medido no navegador h1 72px, h2 40px, h3 18px, corpo 16px; o detector nao resolve o atalho font com var() de ui/*.css"
+      }
+    ]
+  }
+}

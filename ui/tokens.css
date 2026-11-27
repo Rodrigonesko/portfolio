@@ -1,0 +1,153 @@
+/* Fundação visual adaptada do Arc UI (https://uiarc.dev).
+   MIT, Copyright (c) 2026 Elia Kuratli. Texto completo em ui/LICENCA-ARC.txt.
+
+   Cada tema define só as cores de base; os tokens com os nomes do Arc são derivados delas.
+   --paper, --glyph e --signal-rgb também são lidos pelas cenas em canvas. */
+
+:root {
+  /* Matcha claro (os outros temas sobrescrevem abaixo) */
+  --paper: #f6f8fb;
+  --surface-solid: #ffffff;
+  --foreground: #172033;
+  --text-secondary: #4d5870;
+  --text-muted: #606a81;
+  --border: #e3e8f0;
+  --glyph: 23, 32, 51;
+  --signal: #56702b;
+  --signal-rgb: 86, 112, 43;
+  --success: #38761d;
+
+  /* superfícies */
+  --background: var(--paper);
+  --surface: color-mix(in srgb, var(--surface-solid) 88%, transparent);
+  --surface-raised: var(--surface-solid);
+  --surface-muted: color-mix(in oklab, var(--foreground) 4.5%, var(--surface-solid));
+  --border-subtle: color-mix(in oklab, var(--border) 60%, var(--surface-solid));
+  --border-strong: color-mix(in oklab, var(--foreground) 22%, var(--surface-solid));
+
+  /* destaque */
+  --accent: var(--signal);
+  --accent-strong: color-mix(in oklab, var(--signal) 84%, var(--foreground));
+  --accent-subtle: color-mix(in oklab, var(--signal) 11%, transparent);
+
+  --shadow-resting: 0 1px 2px oklch(0% 0 0 / .035);
+  --shadow-raised: 0 6px 18px oklch(0% 0 0 / .065), 0 1px 3px oklch(0% 0 0 / .035);
+  --shadow-floating: 0 20px 48px oklch(0% 0 0 / .105), 0 3px 10px oklch(0% 0 0 / .045);
+
+  /* tipografia */
+  --font-display: "Geist", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  --text-xs: .75rem;
+  --text-sm: .875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: clamp(1.75rem, 1.3rem + 1.8vw, 2.5rem);
+  --text-display: clamp(2.75rem, 1.4rem + 5vw, 4.5rem);
+  --tracking-display: -.035em;
+  --tracking-body: -.008em;
+
+  /* forma */
+  --radius-control: .875rem;
+  --radius-panel: 1.25rem;
+  --radius-surface: 1.5rem;
+  --radius-pill: 9999px;
+  --control-sm: 2.25rem;
+  --control-md: 2.75rem;
+
+  /* movimento: mola sem ultrapassar o destino */
+  --ease-standard: cubic-bezier(.22, 1, .36, 1);
+  --ease-enter: cubic-bezier(.16, 1, .3, 1);
+  --ease-spring: cubic-bezier(.22, 1, .36, 1);
+  --duration-instant: 100ms;
+  --duration-fast: 150ms;
+  --duration-standard: 200ms;
+  --duration-spring: 440ms;
+}
+@supports (animation-timing-function: linear(0, .5, 1)) {
+  :root {
+    --ease-spring: linear(0, 0.0213, 0.0739, 0.1443, 0.2235, 0.305, 0.3849, 0.4606, 0.5305, 0.594, 0.6508, 0.7011, 0.7452, 0.7836, 0.8168, 0.8454, 0.8699, 0.8907, 0.9084, 0.9234, 0.9361, 0.9467, 0.9557, 0.9632, 0.9694, 0.9747, 0.979, 0.9826, 0.9857, 0.9882, 0.9902, 0.992, 0.9934, 0.9946, 0.9955, 0.9963, 1);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #141414;
+  --surface-solid: #1d1d1d;
+  --foreground: #ececea;
+  --text-secondary: #b4b4b1;
+  --text-muted: #979794;
+  --border: #2f2f2f;
+  --glyph: 232, 232, 228;
+  --signal: #a9c47f;
+  --signal-rgb: 169, 196, 127;
+  --success: #a9d07f;
+  --shadow-resting: 0 1px 2px oklch(0% 0 0 / .18);
+  --shadow-raised: 0 8px 22px oklch(0% 0 0 / .22);
+  --shadow-floating: 0 22px 55px oklch(0% 0 0 / .34);
+}
+
+/* Matcha, perfil pessoal: ameixa */
+:root[data-perfil="pessoal"] { --signal: #7e4a8f; --signal-rgb: 126, 74, 143; }
+:root[data-theme="dark"][data-perfil="pessoal"] { --signal: #c9a2d8; --signal-rgb: 201, 162, 216; }
+
+/* Oceano: verde-água sobre azul-petróleo */
+:root[data-cena="oceano"] {
+  --paper: #f3f7f7;
+  --foreground: #13252a;
+  --text-secondary: #405a63;
+  --text-muted: #526a72;
+  --border: #dbe6e6;
+  --glyph: 19, 37, 42;
+  --signal: #1a6b69;
+  --signal-rgb: 31, 122, 120;
+  --success: #18735f;
+}
+:root[data-cena="oceano"][data-theme="dark"] {
+  --paper: #0c1619;
+  --surface-solid: #132226;
+  --foreground: #e4eff0;
+  --text-secondary: #a9bec1;
+  --text-muted: #87a0a4;
+  --border: #213539;
+  --glyph: 214, 236, 236;
+  --signal: #6fd1c9;
+  --signal-rgb: 111, 209, 201;
+  --success: #6fd9ad;
+}
+:root[data-cena="oceano"][data-perfil="pessoal"] { --signal: #b0485a; --signal-rgb: 176, 72, 90; }
+:root[data-cena="oceano"][data-theme="dark"][data-perfil="pessoal"] { --signal: #f0968f; --signal-rgb: 240, 150, 143; }
+
+/* Dossel: copas e luz filtrada */
+:root[data-cena="dossel"] {
+  --paper: #edf1e5;
+  --surface-solid: #f9fbf1;
+  --foreground: #193a33;
+  --text-secondary: #3a5548;
+  --text-muted: #4c6353;
+  --border: #c9d6c5;
+  --glyph: 39, 78, 60;
+  --signal: #246449;
+  --signal-rgb: 36, 100, 73;
+  --success: #2f6b2a;
+}
+:root[data-cena="dossel"][data-theme="dark"] {
+  --paper: #102421;
+  --surface-solid: #182f28;
+  --foreground: #edf1da;
+  --text-secondary: #c3d3bf;
+  --text-muted: #a6bba4;
+  --border: #304b40;
+  --glyph: 165, 199, 162;
+  --signal: #b2d69c;
+  --signal-rgb: 178, 214, 156;
+  --success: #bbd788;
+}
+:root[data-cena="dossel"][data-perfil="pessoal"] { --signal: #934822; --signal-rgb: 147, 72, 34; }
+:root[data-cena="dossel"][data-theme="dark"][data-perfil="pessoal"] { --signal: #efb578; --signal-rgb: 239, 181, 120; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --duration-spring: 0ms; }
+}

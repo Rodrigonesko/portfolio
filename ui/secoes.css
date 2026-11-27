@@ -1,0 +1,225 @@
+/* Estrutura da página e seções: cabeçalho, hero, experiência, projetos, perfil pessoal,
+   contato e rodapé. Os componentes ficam em componentes.css. */
+
+/* ---------- visibilidade por tema e perfil ---------- */
+:root:not([data-cena="dossel"]) [data-cena-so="dossel"],
+:root:not([data-cena="oceano"]) [data-cena-so="oceano"],
+:root:not([data-cena="matcha"]) [data-cena-so="matcha"] { display: none !important; }
+
+/* dicas de clique que só valem com a animação rodando, e o aviso de pausa */
+[data-pausado] [data-so-animando],
+:root:not([data-pausado]) [data-so-pausado] { display: none; }
+@media (prefers-reduced-motion: reduce) { [data-so-animando], [data-so-pausado] { display: none; } }
+
+[data-perfil="pro"] [data-so="pessoal"],
+[data-perfil="pessoal"] [data-so="pro"] { display: none !important; }
+
+/* ---------- base ---------- */
+* { box-sizing: border-box; }
+h1, h2, h3 { text-wrap: balance; }
+p, li, dd, .fluxo span { text-wrap: pretty; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; scroll-padding-top: 96px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--foreground);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  letter-spacing: var(--tracking-body);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color .3s, color .3s;
+}
+
+#fundo { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; z-index: 0; }
+
+a { color: inherit; }
+:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--accent-strong) 78%, transparent);
+  outline-offset: 2px;
+}
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.pular {
+  position: absolute; left: 16px; top: -60px; z-index: 50;
+  background: var(--foreground); color: var(--background); padding: 8px 14px; border-radius: 10px;
+}
+.pular:focus { top: 16px; }
+
+/* ---------- cabeçalho flutuante ---------- */
+.topo { position: fixed; top: 16px; left: 0; right: 0; z-index: 20; display: flex; justify-content: center; pointer-events: none; }
+.topo .pilula { pointer-events: auto; }
+.controles { position: fixed; top: 18px; right: 20px; z-index: 21; display: flex; gap: 6px; }
+.controles .botao { min-width: var(--control-md); padding: 0 13px; }
+.seletor-cena { position: relative; }
+
+/* modo "só a arte": a página continua ocupando espaço para a rolagem da cena funcionar */
+[data-so-arte] :is(.pular, .topo, main, footer) { visibility: hidden; }
+[data-so-arte] .controles { position: fixed; top: 16px; }
+[data-so-arte] #arte-btn { background: var(--surface-raised); color: var(--foreground); }
+
+/* ---------- estrutura ---------- */
+main {
+  position: relative; z-index: 1;
+  width: min(880px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 112px 0 48px;
+  pointer-events: none; /* deixa o cursor alcançar a cena entre os blocos */
+  transition: opacity .18s ease, transform .18s ease;
+}
+main > * { pointer-events: auto; }
+main.trocando { opacity: 0; transform: translateY(4px); }
+@media (prefers-reduced-motion: reduce) { main { transition: none; } main.trocando { transform: none; } }
+
+section + section { margin-top: 104px; }
+
+h2 { margin: 0 0 8px; font: 600 var(--text-3xl)/1.12 var(--font-display); letter-spacing: var(--tracking-display); }
+.sub { max-width: 58ch; margin: 0; color: var(--text-secondary); }
+.cabeca { width: fit-content; max-width: 100%; margin-bottom: 28px; }
+
+/* proteção de leitura: um véu da cor do papel, de bordas suaves, entre a cena e o texto solto.
+   Os blocos não criam contexto de empilhamento: assim todo véu fica atrás de todo o texto. */
+.cabeca, .hero-cabecalho, .hero-detalhes, footer p { position: relative; }
+:root :is(.cabeca, .hero-cabecalho, .hero-detalhes, footer p)::before {
+  content: ""; position: absolute; inset: -18px -26px; z-index: -1;
+  background: var(--paper); opacity: .9;
+  border-radius: 32px; filter: blur(14px);
+  pointer-events: none;
+}
+
+/* ---------- hero ---------- */
+.hero { padding-top: 8px; }
+.hero .nome, .hero .cargo, .hero .prova, .hero .bio { text-shadow: 0 0 2px var(--paper), 0 0 8px var(--paper), 0 0 14px var(--paper); }
+.hero-avatar { display: flex; width: fit-content; margin-bottom: 24px; }
+
+.nome { margin: 0 0 20px; font: 600 var(--text-display)/.98 var(--font-display); letter-spacing: -.048em; }
+.nome span { display: block; }
+.cargo { max-width: 32ch; margin: 0 0 12px; font: 500 var(--text-xl)/1.35 var(--font-display); letter-spacing: -.018em; text-wrap: balance; }
+.cargo[data-so="pessoal"] { max-width: 44ch; color: var(--text-secondary); font-weight: 400; }
+.cargo strong { color: var(--foreground); font-weight: 600; }
+.prova { max-width: 54ch; margin: 0; font-size: var(--text-lg); }
+.prova strong { font-weight: 600; }
+
+.hero-detalhes { margin-top: 24px; }
+.hero-detalhes .selo { margin: 0 0 16px; }
+.bio { max-width: 60ch; margin: 0 0 24px; color: var(--text-secondary); }
+
+.acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.perfis { margin: var(--perfis-topo) 0 0; --perfis-topo: 28px; }
+
+.hero > .fluxo, .hero > .ilustrado { margin-top: 48px; }
+
+/* ---------- projetos ---------- */
+.projetos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.projetos .destaque { grid-column: 1 / -1; }
+
+/* ---------- mapa do GitHub ---------- */
+.mapa__topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-bottom: 20px; }
+.mapa__topo h2 { margin: 0; font-size: var(--text-xl); letter-spacing: -.02em; }
+.mapa__erro { margin: 12px 0 0; color: var(--text-secondary); font-size: var(--text-sm); }
+.mapa__erro a { text-underline-offset: 3px; }
+
+/* ---------- formação ---------- */
+.formacao__certificacoes { display: block; }
+.lista .formacao__certificacoes h3 { margin-bottom: 12px; }
+
+/* ---------- interesses ---------- */
+.interesses { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.interesse { display: grid; grid-template-columns: 20px 1fr; gap: 4px 12px; align-content: start; padding: 22px 24px; }
+/* o ícone fica solto ao lado do título, sem caixa: as caixas são reservadas aos nós do fluxo */
+.interesse__icone { width: 20px; height: 20px; margin-top: 2px; color: var(--accent-strong); }
+.interesse__icone svg { display: block; width: 20px; height: 20px; }
+.interesse h3 { margin: 0; font: 600 var(--text-lg)/1.35 var(--font-display); letter-spacing: -.015em; }
+.interesse p { grid-column: 2; margin: 0; color: var(--text-secondary); font-size: var(--text-sm); }
+
+/* ---------- contato ---------- */
+.contato { padding: 40px; border-radius: var(--radius-surface); box-shadow: var(--shadow-raised); }
+.contato h2 { font-size: clamp(2rem, 1.3rem + 2.8vw, 3.25rem); letter-spacing: -.045em; }
+.contato .sub { margin-bottom: 28px; }
+.email-linha {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px;
+  margin-bottom: 16px; padding: 10px 10px 10px 18px;
+  border: 1px solid var(--border); border-radius: var(--radius-panel);
+  background: var(--surface-raised);
+}
+.email { min-width: 0; overflow-wrap: anywhere; font: 500 var(--text-lg)/1.4 var(--font-display); text-decoration-color: var(--accent); text-underline-offset: 5px; text-decoration-thickness: 2px; }
+
+footer {
+  position: relative; z-index: 1;
+  /* espaço livre no fim para o jardim zen do Matcha aparecer sem nada por cima */
+  padding: 24px 16px 220px;
+  color: var(--text-muted); font-size: var(--text-sm); text-align: center;
+  text-shadow: 0 0 2px var(--paper), 0 0 8px var(--paper);
+}
+footer p { width: fit-content; max-width: 100%; margin: 0 auto; }
+/* espaço no fim para os caranguejos do Oceano; o clique passa pelo rodapé até a cena */
+[data-cena="oceano"] footer { padding-bottom: 132px; pointer-events: none; }
+[data-cena="oceano"] footer p { pointer-events: auto; }
+
+/* ---------- responsivo ---------- */
+@media (max-width: 940px) {
+  :root :is(.cabeca, .hero-cabecalho, .hero-detalhes, footer p)::before { inset: -18px -16px; }
+}
+/* em telas intermediárias, os controles viram ícones para deixar espaço ao menu central */
+@media (max-width: 1580px) {
+  .controles { right: 16px; }
+  .controles .rotulo, .controles .chevron { display: none; }
+  .controles .botao { padding: 0; }
+  [data-so-arte] #arte-btn .rotulo { display: inline; }
+  [data-so-arte] #arte-btn { padding: 0 14px; }
+}
+/* sem espaço ao lado do menu: os controles vão para a linha de baixo e rolam com a página */
+@media (max-width: 960px) {
+  .controles { position: absolute; top: 76px; }
+  .seletor-cena .menu { right: -50px; transform-origin: top right; }
+}
+@media (max-width: 960px), (min-width: 1180px) {
+  #arte-btn .rotulo { display: inline; }
+}
+@media (max-width: 960px) { #arte-btn.botao { padding: 0 14px; } }
+@media (min-width: 1180px) and (max-width: 1580px) { #arte-btn.botao { padding: 0 14px; } }
+@media (max-width: 400px) { #arte-btn.botao { padding: 0 12px; } }
+@media (max-width: 374px) {
+  #arte-btn .rotulo { display: none; }
+  #arte-btn.botao { padding: 0; }
+  [data-so-arte] #arte-btn.botao { padding: 0 14px; }
+}
+/* alvos de 44px para dedo */
+@media (pointer: coarse), (max-width: 720px) {
+  .faixa a, .botao--sm, .segmentado button { min-height: 44px; }
+}
+@media (max-width: 720px) {
+  /* todas as seções continuam no menu: elas deslizam numa faixa, e Contato fica sempre à vista */
+  .topo { top: 12px; padding: 0 8px; }
+  .pilula { max-width: 100%; }
+  .faixa {
+    overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain;
+    border-radius: var(--radius-control); padding-right: 20px;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 20px), transparent);
+    mask-image: linear-gradient(90deg, #000 calc(100% - 20px), transparent);
+  }
+  .faixa::-webkit-scrollbar { display: none; }
+  .faixa a { padding: 0 12px; }
+  .faixa a:focus-visible { outline-offset: -2px; }
+  main { padding-top: 76px; }
+  .hero { padding-top: 0; }
+  .hero-avatar { margin-bottom: 28px; }
+  .hero .avatar { width: 44px; font-size: var(--text-base); }
+  [data-cena="dossel"] .hero { pointer-events: none; }
+  [data-cena="dossel"] .hero > * { pointer-events: auto; }
+  [data-cena="dossel"] .hero-avatar { margin-bottom: 96px; }
+  section + section { margin-top: 72px; }
+  .projetos, .interesses { grid-template-columns: 1fr; }
+  .lista { padding-inline: 20px; }
+  .lista__linha:not(.lista__linha--datada) { grid-template-columns: 1fr; }
+  .lista__linha--datada { grid-template-columns: 1fr; }
+  .mapa { padding-inline: 20px; }
+  .contato { padding: 28px 20px; }
+  .email-linha { padding: 14px; }
+  .email-linha .botao { width: 100%; }
+}
