@@ -156,7 +156,7 @@
 .amostra.atual { background: linear-gradient(135deg, var(--signal) 50%, var(--paper) 50%); }
 .amostra.oceano { background: linear-gradient(135deg, #6fd1c9 50%, #0c1619 50%); }
 .amostra.matcha { background: linear-gradient(135deg, #a9c47f 50%, #141414 50%); }
-.amostra.dossel { background: linear-gradient(140deg, #c7d8a6 38%, #e8a050 38% 55%, #215041 55%); }
+.amostra.dossel { background: linear-gradient(135deg, #b2d69c 50%, #102421 50%); }
 .chevron { color: var(--text-muted); transition: transform var(--duration-spring) var(--ease-spring); }
 [aria-expanded="true"] > .chevron { transform: rotate(180deg); }
 @media (prefers-reduced-motion: reduce) { .menu { animation: none; } .menu[data-deslizar] .menu__marca { transition: none; } }

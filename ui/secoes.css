@@ -210,9 +210,6 @@ footer p { width: fit-content; max-width: 100%; margin: 0 auto; }
   .hero { padding-top: 0; }
   .hero-avatar { margin-bottom: 28px; }
   .hero .avatar { width: 44px; font-size: var(--text-base); }
-  [data-cena="dossel"] .hero { pointer-events: none; }
-  [data-cena="dossel"] .hero > * { pointer-events: auto; }
-  [data-cena="dossel"] .hero-avatar { margin-bottom: 96px; }
   section + section { margin-top: 72px; }
   .projetos, .interesses { grid-template-columns: 1fr; }
   .lista { padding-inline: 20px; }
