@@ -9,7 +9,12 @@
  *      com uma espinha que ondula enquanto nadam;
  *   5. baleia, polvo, águas-vivas e caranguejos, em oceano-especies.js, sobre a mesma grade.
  *
- * Os tubarões caçam; o alarme corre pelo cardume e todos fogem juntos. Peixes comidos voltam depois,
+ * Cada bicho e cada cardume tem uma casa, um canto do mar escolhido longe dos outros, e muda de casa
+ * de tempos em tempos; todos desviam uns dos outros e das bordas olhando à frente, para a cena não
+ * se amontoar no meio da tela.
+ *
+ * Os tubarões alternam batidas de cauda e planeio, fazem curvas com inércia e caçam em duas fases:
+ * aproximação e bote. O alarme corre pelo cardume e todos fogem juntos. Peixes comidos voltam depois,
  * entrando pelas bordas. O cursor também assusta os peixes e deixa rastro; um clique faz um respingo
  * que espalha o cardume e chama a atenção dos tubarões.
  *
@@ -111,19 +116,88 @@
     }
   }
 
+  // ---------- espaço: cada bicho tem seu canto do mar ----------
+  // Cada bicho grande, e cada cardume, recebe uma casa: um ponto escolhido o mais longe possível das
+  // outras. Ele passeia em volta dela e, de tempos em tempos, muda para o canto mais vazio. A cada
+  // quadro os corpos registram onde estão, e todos desviam uns dos outros e das bordas olhando à frente.
+  let casas = [], corpos = [];
+
+  function pontoLivre(R, ignorar) {
+    const mx = Math.min(W * 0.14, 170), my = Math.min(H * 0.16, 150);
+    let melhor = { x: W / 2, y: H / 2 }, nota = -Infinity;
+    for (let i = 0; i < 48; i++) {
+      const x = rnd(mx, W - mx), y = rnd(my, H - my);
+      let folga = Infinity;
+      for (const c of casas) if (c !== ignorar) folga = Math.min(folga, Math.hypot(c.x - x, c.y - y) - c.R - R);
+      for (const c of corpos) if (!ignorar || c.dono !== ignorar.dono) folga = Math.min(folga, Math.hypot(c.x - x, c.y - y) - c.R - R * 0.5);
+      if (folga > nota) { nota = folga; melhor = { x, y }; }
+    }
+    return melhor;
+  }
+
+  function reservar(R, dono) {
+    const p = pontoLivre(R);
+    const casa = { x: p.x, y: p.y, R, dono, troca: performance.now() + rnd(18000, 40000) };
+    casas.push(casa);
+    return casa;
+  }
+
+  function mudarCasa(casa, t) {
+    if (!casa || t < casa.troca) return;
+    const p = pontoLivre(casa.R, casa);
+    casa.x = p.x; casa.y = p.y;
+    casa.troca = t + rnd(25000, 45000);
+  }
+
+  // direção a seguir: a que o bicho quer, corrigida pelas bordas, pelos vizinhos e pela casa
+  function rumo(dono, casa, x, y, quer, alcance, raio, opc = {}) {
+    const peso = opc.peso ?? 1;
+    let vx = Math.cos(quer), vy = Math.sin(quer);
+    const ax = x + Math.cos(quer) * alcance, ay = y + Math.sin(quer) * alcance;
+    if (opc.bordas !== false) {
+      const m = raio * 0.8;
+      const parede = p => (p < m ? Math.min(3, (m - p) / m) : 0);
+      vx += (parede(ax) - parede(W - ax)) * 2.2 + (parede(x) - parede(W - x)) * 1.5;
+      vy += (parede(ay) - parede(H - ay)) * 2.2 + (parede(y) - parede(H - y)) * 1.5;
+    }
+    for (const c of corpos) {
+      if (c.dono === dono) continue;
+      const lim = c.R + raio;
+      let dx = x - c.x, dy = y - c.y, d = Math.hypot(dx, dy);
+      if (d < lim && d > 0.1) { const f = (1 - d / lim) * 2.2 * peso; vx += (dx / d) * f; vy += (dy / d) * f; }
+      dx = ax - c.x; dy = ay - c.y; d = Math.hypot(dx, dy);
+      if (d < lim && d > 0.1) { const f = (1 - d / lim) * 1.4 * peso; vx += (dx / d) * f; vy += (dy / d) * f; }
+    }
+    // a casa só puxa quando o bicho se afasta demais dela
+    if (casa) {
+      const dx = casa.x - x, dy = casa.y - y, d = Math.hypot(dx, dy);
+      const zona = Math.min(W, H) * 0.18 + casa.R * 0.5;
+      if (d > zona) { const f = Math.min(1.2, (d - zona) / zona); vx += (dx / d) * f; vy += (dy / d) * f; }
+    }
+    return Math.atan2(vy, vx);
+  }
+
+  function juntarCorpos() {
+    corpos = [];
+    for (const k of tubaroes) for (const i of [1, 7, 13]) corpos.push({ dono: k, x: k.nos[i].x, y: k.nos[i].y, R: k.L * 0.16 });
+    fauna.corpos(corpos);
+  }
+
   // ---------- população ----------
   function novaEscola(entrandoPelaBorda) {
     const tam = Math.round(rnd(12, 24) * (W < 720 ? 0.6 : 1));
+    const e = { id: Math.floor(Math.random() * 1000), vel: rnd(1.0, 1.5), alinha: rnd(1.2, 2.6), coesao: rnd(0.7, 1.4), giro: Math.random() < 0.25 ? (Math.random() < 0.5 ? 1 : -1) : 0 };
+    e.casa = reservar(W < 720 ? 50 : 80, e);
     let x, y, ang;
     if (entrandoPelaBorda) {
-      const lado = Math.floor(Math.random() * 4);
-      x = lado === 0 ? -30 : lado === 1 ? W + 30 : rnd(0, W);
-      y = lado === 2 ? -30 : lado === 3 ? H + 30 : rnd(0, H);
-      ang = Math.atan2(H / 2 - y, W / 2 - x) + rnd(-0.5, 0.5);
+      // entra pela borda mais perto da casa nova
+      const bordas = [[-30, e.casa.y, e.casa.x], [W + 30, e.casa.y, W - e.casa.x], [e.casa.x, -30, e.casa.y], [e.casa.x, H + 30, H - e.casa.y]];
+      bordas.sort((a, b) => a[2] - b[2]);
+      [x, y] = bordas[0];
+      ang = Math.atan2(e.casa.y - y, e.casa.x - x) + rnd(-0.3, 0.3);
     } else {
-      x = rnd(W * 0.1, W * 0.9); y = rnd(H * 0.1, H * 0.9); ang = rnd(0, TAU);
+      x = e.casa.x; y = e.casa.y; ang = rnd(0, TAU);
     }
-    const e = { id: Math.floor(Math.random() * 1000), vel: rnd(1.0, 1.5), alinha: rnd(1.2, 2.6), coesao: rnd(0.7, 1.4), giro: Math.random() < 0.25 ? (Math.random() < 0.5 ? 1 : -1) : 0 };
     escolas.push(e);
     for (let i = 0; i < tam; i++) {
       peixes.push({
@@ -145,9 +219,16 @@
   }
 
   function novoTubarao(fator) {
-    const L = (W < 720 ? 270 : Math.max(340, Math.min(640, W * 0.46))) * fator;
-    const k = novoNadador(L, rnd(W * 0.2, W * 0.8), rnd(H * 0.2, H * 0.8), rnd(0, TAU));
-    return Object.assign(k, { fome: rnd(0.2, 0.6), curioso: null, vagar: Math.random() * 100 });
+    const L = (W < 720 ? 230 : clamp(W * 0.3, 300, 460)) * fator;
+    const casa = reservar(L * 0.3);
+    const dir = rnd(0, TAU);
+    // a cabeça começa um pouco à frente da casa, para o corpo ficar em volta dela
+    const k = novoNadador(L, casa.x + Math.cos(dir) * L * 0.35, casa.y + Math.sin(dir) * L * 0.35, dir);
+    casa.dono = k;
+    return Object.assign(k, {
+      casa, fome: rnd(0.2, 0.6), curioso: null, vagar: Math.random() * 100,
+      giro: 0, esforco: 0.4, ritmo: rnd(60, 200), planando: false, descanso: 0, bote: false,
+    });
   }
 
   // a espinha segue a cabeça
@@ -160,13 +241,14 @@
   }
 
   function popular() {
-    peixes = []; escolas = [];
+    peixes = []; escolas = []; tubaroes = []; casas = []; corpos = [];
+    // os maiores escolhem o lugar primeiro: baleia, polvo e águas-vivas, depois tubarões e cardumes
+    fauna.popular();
+    tubaroes = W < 720 ? [novoTubarao(1)] : [novoTubarao(1), novoTubarao(0.72)];
     const n = W < 720 ? 3 : W < 1100 ? 4 : 5;
     for (let i = 0; i < n; i++) novaEscola(false);
-    tubaroes = W < 720 ? [novoTubarao(1)] : [novoTubarao(1), novoTubarao(0.72)];
     rastro = new Float32Array(cols * rows);
     rastroTmp = new Float32Array(cols * rows);
-    fauna.popular();
   }
 
   // ---------- peixes ----------
@@ -180,6 +262,18 @@
       s.x += p.x; s.y += p.y; s.vx += p.vx; s.vy += p.vy; s.n++; s.alarme = Math.max(s.alarme, p.alarme);
     }
     for (const s of soma.values()) { s.x /= s.n; s.y /= s.n; s.vx /= s.n; s.vy /= s.n; }
+    // cada cardume volta para perto da sua casa e mantém distância dos outros cardumes
+    for (const [e, s] of soma) {
+      mudarCasa(e.casa, t);
+      s.px = 0; s.py = 0;
+      const dx = e.casa.x - s.x, dy = e.casa.y - s.y, d = Math.hypot(dx, dy), zona = Math.min(W, H) * 0.16;
+      if (d > zona) { const f = Math.min(1, (d - zona) / zona) * 0.012; s.px += (dx / d) * f; s.py += (dy / d) * f; }
+      for (const [o, so] of soma) {
+        if (o === e) continue;
+        const ox = s.x - so.x, oy = s.y - so.y, od = Math.hypot(ox, oy), lim = 190;
+        if (od < lim && od > 0.1) { const f = (1 - od / lim) * 0.025; s.px += (ox / od) * f; s.py += (oy / od) * f; }
+      }
+    }
 
     const obstaculos = fauna.obstaculos();
     for (const p of peixes) {
@@ -200,6 +294,7 @@
         const d2 = dx * dx + dy * dy;
         if (d2 < C * C * 2.2 && d2 > 0.01) { const d = Math.sqrt(d2); ax += (dx / d) * 0.09; ay += (dy / d) * 0.09; }
       }
+      ax += s.px; ay += s.py;
       // passeio
       ax += Math.cos(t * 0.0007 + e.id * 2.1) * 0.012;
       ay += Math.sin(t * 0.0009 + e.id * 1.7) * 0.012;
@@ -262,23 +357,34 @@
       novaEscola(true);
     }
     escolas = escolas.filter(e => peixes.some(p => p.escola === e));
+    casas = casas.filter(c => !c.dono || !('alinha' in c.dono) || escolas.includes(c.dono));
   }
 
   // ---------- tubarões ----------
   function atualizarTubaroes(dt, t) {
     for (const k of tubaroes) {
       const cab = k.nos[0];
+      mudarCasa(k.casa, t);
       k.fome = Math.min(1, k.fome + 0.0006 * dt);
-      k.vagar += 0.01 * dt;
-      let alvoDir = k.dir + Math.sin(k.vagar) * 0.6 + Math.sin(k.vagar * 0.37 + 1) * 0.4;
-      let vel = 0.75 * (W < 720 ? 0.8 : 1);
+      k.vagar += 0.006 * dt;
+      // passeio: curvas largas e lentas
+      let alvoDir = k.dir + Math.sin(k.vagar) * 0.5 + Math.sin(k.vagar * 0.37 + 1) * 0.3;
+      let vel = 0.72 * (W < 720 ? 0.8 : 1), esforco = 0.45, giroMax = 0.018, casa = k.casa, peso = 1;
+      k.bote = false;
+
+      // ritmo de cruzeiro: algumas batidas de cauda e depois um planeio
+      k.ritmo -= dt;
+      if (k.ritmo <= 0) { k.planando = !k.planando; k.ritmo = k.planando ? rnd(50, 110) : rnd(120, 260); }
+      if (k.planando) { esforco = 0.06; vel *= 0.82; }
+      // depois de um bote, nada devagar por um tempo
+      if (k.descanso > 0) { k.descanso -= dt; vel *= 0.6; esforco = 0.12; }
 
       if (k.curioso && t < k.curioso.ate) {
         // curiosidade: vai até o ponto do clique
         alvoDir = Math.atan2(k.curioso.y - cab.y, k.curioso.x - cab.x);
-        vel *= 1.5;
+        vel *= 1.45; esforco = 0.8; casa = null; giroMax = 0.03;
         if (Math.hypot(k.curioso.x - cab.x, k.curioso.y - cab.y) < 30) k.curioso = null;
-      } else if (k.fome > 0.55) {
+      } else if (k.fome > 0.55 && k.descanso <= 0) {
         // caça: prefere peixes afastados do cardume, que confundem menos
         let melhor = null, nota = Infinity;
         for (const p of peixes) {
@@ -291,36 +397,40 @@
           if (n < nota) { nota = n; melhor = p; }
         }
         if (melhor) {
+          // aproxima com calma e, perto da presa, dá o bote
+          const d = Math.hypot(melhor.x - cab.x, melhor.y - cab.y);
+          k.bote = d < k.L * 0.55;
           alvoDir = Math.atan2(melhor.y + melhor.vy * 20 - cab.y, melhor.x + melhor.vx * 20 - cab.x);
-          vel *= 2.1;
-          if (Math.hypot(melhor.x - cab.x, melhor.y - cab.y) < k.L * 0.07 + 6) {
+          casa = null; peso = 0.5;
+          vel = 0.72 * (W < 720 ? 0.8 : 1) * (k.bote ? 2.8 : 1.5);
+          esforco = k.bote ? 1 : 0.7;
+          giroMax = k.bote ? 0.045 : 0.028;
+          if (d < k.L * 0.07 + 6) {
             melhor.vivo = false; melhor.volta = t + rnd(6000, 12000);
-            k.fome = 0;
-            for (let i = 0; i < 6; i++) depositar(cab.x + rnd(-C, C), cab.y + rnd(-C, C), 0.5);
+            k.fome = 0; k.descanso = rnd(100, 170); k.bote = false;
+            for (let i = 0; i < 10; i++) depositar(cab.x + rnd(-C * 1.5, C * 1.5), cab.y + rnd(-C * 1.5, C * 1.5), 0.55);
           }
         }
       }
       // mantém distância do cursor
-      if (mouse.ativo && Math.hypot(mouse.x - cab.x, mouse.y - cab.y) < 90) alvoDir = Math.atan2(cab.y - mouse.y, cab.x - mouse.x);
-      // bordas
-      const m = k.L * 0.35;
-      if (cab.x < m || cab.x > W - m || cab.y < m || cab.y > H - m) {
-        alvoDir = Math.atan2(H / 2 - cab.y, W / 2 - cab.x) + Math.sin(t * 0.0005) * 0.3;
+      if (mouse.ativo && Math.hypot(mouse.x - cab.x, mouse.y - cab.y) < 110) {
+        alvoDir = Math.atan2(cab.y - mouse.y, cab.x - mouse.x); esforco = Math.max(esforco, 0.8); giroMax = 0.035;
       }
-      // outros tubarões: não se atravessam
-      for (const o of tubaroes) {
-        if (o === k) continue;
-        const d = Math.hypot(o.nos[0].x - cab.x, o.nos[0].y - cab.y);
-        if (d < (k.L + o.L) * 0.35) alvoDir = Math.atan2(cab.y - o.nos[0].y, cab.x - o.nos[0].x);
-      }
+      // bordas, outros bichos e a própria casa
+      const livre = rumo(k, casa, cab.x, cab.y, alvoDir, k.L * 0.45, k.L * 0.28, { peso });
 
-      k.dir += clamp(difAng(k.dir, alvoDir), -0.022 * dt, 0.022 * dt);
-      k.vel += (vel - k.vel) * 0.03 * dt;
+      // curva com inércia: a velocidade de giro muda aos poucos, e o corpo acompanha a cabeça
+      const quer = clamp(difAng(k.dir, livre) * 0.06, -giroMax, giroMax);
+      k.giro += (quer - k.giro) * Math.min(1, 0.08 * dt);
+      k.dir += k.giro * dt;
+      k.vel += (vel - k.vel) * (k.bote ? 0.06 : 0.025) * dt;
+      k.esforco += (esforco - k.esforco) * 0.05 * dt;
       cab.x += Math.cos(k.dir) * k.vel * dt;
       cab.y += Math.sin(k.dir) * k.vel * dt;
       seguirEspinha(k);
-      k.fase += (0.05 + k.vel * 0.05) * dt;
-      if (quadroN % 2 === 0) for (let i = 2; i < k.K; i += 3) depositar(k.nos[i].x, k.nos[i].y, 0.09);
+      // a cauda bate mais rápido com esforço; no planeio quase para
+      k.fase += (0.025 + k.esforco * 0.12) * dt;
+      if (quadroN % 2 === 0) for (let i = 2; i < k.K; i += 3) depositar(k.nos[i].x, k.nos[i].y, 0.05 + k.esforco * 0.07);
     }
   }
 
@@ -335,9 +445,12 @@
   }
   // nadadeiras, vistas de cima: triângulos varridos para trás.
   // e = distância além da lateral do corpo, em fração do comprimento
-  function naNadadeira(s, e) {
-    // peitorais: grandes, a ponta fica bem atrás da raiz
-    if (e < 0.2 && s > 0.2 + e * 0.95 && s < 0.34 + e * 0.75) return true;
+  function naNadadeira(s, e, lat, k, lado) {
+    // peitorais: grandes, a ponta fica bem atrás da raiz. A de dentro da curva se recolhe,
+    // a de fora abre; no bote as duas se fecham junto ao corpo
+    const abre = clamp(1 - (k.giro || 0) * lado * 18, 0.55, 1.25) * (k.bote ? 0.7 : 1);
+    const ep = e / abre;
+    if (ep < 0.2 && s > 0.2 + ep * 0.95 && s < 0.34 + ep * 0.75) return true;
     // pélvicas: pequenas, mais atrás
     if (e < 0.05 && s > 0.6 + e * 0.9 && s < 0.66 + e * 0.6) return true;
     // cauda: dois lobos curtos abrindo para os lados
@@ -346,7 +459,7 @@
   }
 
   const TUBARAO = {
-    onda: 0.04, margem: 0.26, uFim: 1.4, fim: 1.08,
+    onda: 0.045, margem: 0.34, uFim: 1.4, fim: 1.08,
     olhoS: 0.07, olhoAfasta: 0.55, olho: 'o',
     meiaLargura,
     nadadeira: naNadadeira,
@@ -364,7 +477,9 @@
       const a = k.nos[Math.max(0, i - 1)], b = k.nos[Math.min(k.K - 1, i + 1)];
       const dx = a.x - b.x, dy = a.y - b.y, d = Math.hypot(dx, dy) || 1;
       const nx = -dy / d, ny = dx / d;
-      const amp = k.L * onda * Math.pow(s, 1.6) * (0.6 + k.vel * 0.4);
+      // quem tem esforço (tubarões) ondula conforme ele; a cabeça balança um pouco, ao contrário da cauda
+      const forca = k.esforco !== undefined ? 0.3 + k.esforco * 0.95 : 0.6 + k.vel * 0.4;
+      const amp = k.L * onda * (0.08 + Math.pow(s, 1.6)) * forca;
       const off = Math.sin(k.fase - s * TAU * 0.85) * amp;
       P.push({ x: k.nos[i].x + nx * off, y: k.nos[i].y + ny * off, nx, ny });
     }
@@ -480,13 +595,14 @@
         let tipo = 0; // 1 corpo, 2 borda, 3 nadadeira
         if (n <= 0.82 && s <= 1) tipo = 1;
         else if (n <= 1.08 && s <= 1) tipo = 2;
-        else if (forma.nadadeira(s, Math.max(0, e), d / L, k)) tipo = 3;
+        else if (forma.nadadeira(s, Math.max(0, e), d / L, k, lado)) tipo = 3;
         else continue;
 
         // sombreamento: a seção do corpo tratada como um cilindro iluminado
         const nn = clamp(n, 0, 1) * lado;
         const sx = nxM * nn, sy = nyM * nn, sz = Math.sqrt(Math.max(0, 1 - nn * nn));
-        const luz = tipo === 3 ? forma.luzNadadeira(d, hw, L) : clamp(sx * lx + sy * ly + sz * lz, 0, 1);
+        let luz = tipo === 3 ? forma.luzNadadeira(d, hw, L, s, k) : clamp(sx * lx + sy * ly + sz * lz, 0, 1);
+        if (tipo !== 3 && forma.luzExtra) luz = clamp(luz + forma.luzExtra(s, k), 0, 1);
 
         pintar(c, r, tipo, luz, tick, forma.marca(c, r, tipo, s, nn, hash));
       }
@@ -563,6 +679,7 @@
       for (let i = 1; i <= n; i++) depositar(mouse.px + (mouse.x - mouse.px) * (i / n), mouse.py + (mouse.y - mouse.py) * (i / n), 0.18);
     }
     mouse.px = mouse.ativo ? mouse.x : null; mouse.py = mouse.ativo ? mouse.y : null;
+    juntarCorpos();
     atualizarPeixes(dt, t);
     atualizarTubaroes(dt, t);
     fauna.atualizar(dt, t);
@@ -640,6 +757,7 @@
       get cores() { return cores; }, get mouse() { return mouse; }, get quadro() { return quadroN; },
       get chao() { return alturaPagina - scrollY; },
       fonte: FONTE, hash, depositar, pintar, novoNadador, seguirEspinha, desenharNadador,
+      reservar, pontoLivre, mudarCasa, rumo,
     });
     popular();
     if (reduzir.matches) assentar();
