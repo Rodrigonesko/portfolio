@@ -135,9 +135,6 @@
     main.classList.remove('trocando');
     if (p === root.dataset.perfil) return;
     const aplicar = () => {
-      // o conteúdo acima do seletor muda de altura: compensa para o botão não sair de baixo do cursor
-      const antes = botao.getBoundingClientRect().top;
-      seletor.style.marginTop = '';
       root.dataset.perfil = p;
       marcarPerfil();
       try { localStorage.setItem('perfil', p); } catch (e) {}
@@ -146,10 +143,6 @@
         if (p === 'pessoal') u.searchParams.set('perfil', 'pessoal'); else u.searchParams.delete('perfil');
         history.replaceState(null, '', u);
       } catch (e) {}
-      scrollBy({ top: botao.getBoundingClientRect().top - antes, behavior: 'instant' });
-      // no topo da página não há rolagem para devolver: a diferença vira espaço acima do seletor
-      const resto = antes - botao.getBoundingClientRect().top;
-      if (resto > 0.5) seletor.style.marginTop = `calc(var(--perfis-topo) + ${resto}px)`;
       // atualiza a paleta e faz um respingo no oceano
       Oceano.atualizarCores();
       const r = botao.getBoundingClientRect();
@@ -161,7 +154,6 @@
     main.classList.add('trocando');
     trocaPendente = setTimeout(aplicar, 180);
   }
-  addEventListener('resize', () => { seletor.style.marginTop = ''; });
   marcarPerfil();
   marcarSecao();
 })();

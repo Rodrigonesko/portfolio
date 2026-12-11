@@ -76,9 +76,20 @@
   <!-- ===================== SOBRE (hero) ===================== -->
   <section id="sobre">
     <div class="hero">
-      <div class="hero-avatar">
+      <div class="hero-topo">
         <!-- Para usar sua foto: coloque foto.jpg nesta pasta e troque "RO" por <img src="foto.jpg" alt="Rodrigo Onesko Dias"> -->
         <div class="avatar">RO</div>
+        <!-- fica acima de tudo o que muda: trocar de perfil não mexe na posição dele -->
+        <div class="segmentado perfis" role="group" aria-label="Escolher perfil">
+          <button type="button" data-perfil-btn="pro" aria-pressed="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg>
+            Profissional
+          </button>
+          <button type="button" data-perfil-btn="pessoal" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5Z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17M8 2v3M12 2v3"/></svg>
+            Pessoal
+          </button>
+        </div>
       </div>
 
       <div class="hero-cabecalho">
@@ -124,10 +135,6 @@
           </div>
         </div>
 
-        <div class="segmentado perfis" role="group" aria-label="Escolher perfil">
-          <button type="button" data-perfil-btn="pro" aria-pressed="true">Profissional</button>
-          <button type="button" data-perfil-btn="pessoal" aria-pressed="false">Pessoal</button>
-        </div>
       </div>
 
       <div class="cartao fluxo" data-so="pessoal">

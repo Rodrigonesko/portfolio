@@ -67,8 +67,13 @@ main {
   transition: opacity .18s ease, transform .18s ease;
 }
 main > * { pointer-events: auto; }
-main.trocando { opacity: 0; transform: translateY(4px); }
-@media (prefers-reduced-motion: reduce) { main { transition: none; } main.trocando { transform: none; } }
+/* ao trocar de perfil, some e volta tudo o que muda; a troca de perfil fica parada */
+main > section:not(#sobre), .hero > :not(.hero-topo) { transition: opacity .18s ease, transform .18s ease; }
+main.trocando > section:not(#sobre), main.trocando .hero > :not(.hero-topo) { opacity: 0; transform: translateY(4px); }
+@media (prefers-reduced-motion: reduce) {
+  main > section:not(#sobre), .hero > :not(.hero-topo) { transition: none; }
+  main.trocando > section:not(#sobre), main.trocando .hero > :not(.hero-topo) { transform: none; }
+}
 
 section + section { margin-top: 104px; }
 
@@ -89,7 +94,21 @@ h2 { margin: 0 0 8px; font: 600 var(--text-3xl)/1.12 var(--font-display); letter
 /* ---------- hero ---------- */
 .hero { padding-top: 8px; }
 .hero .nome, .hero .cargo, .hero .prova, .hero .bio { text-shadow: 0 0 2px var(--paper), 0 0 8px var(--paper), 0 0 14px var(--paper); }
-.hero-avatar { display: flex; width: fit-content; margin-bottom: 24px; }
+.hero-topo { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-bottom: 24px; }
+
+/* troca de perfil: uma pílula ao lado do avatar, com o item escolhido em tinta cheia */
+.segmentado.perfis {
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--surface) 88%, transparent); box-shadow: var(--shadow-resting);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+.segmentado.perfis::before { border-radius: 999px; border-color: var(--foreground); background: var(--foreground); box-shadow: none; }
+.segmentado.perfis button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 32px; padding: 0 16px 0 13px; border-radius: 999px;
+}
+.segmentado.perfis button svg { width: 15px; height: 15px; flex: none; }
+.segmentado.perfis button[aria-pressed="true"] { color: var(--paper); }
 
 .nome { margin: 0 0 20px; font: 600 var(--text-display)/.98 var(--font-display); letter-spacing: -.048em; }
 .nome span { display: block; }
@@ -104,8 +123,6 @@ h2 { margin: 0 0 8px; font: 600 var(--text-3xl)/1.12 var(--font-display); letter
 .bio { max-width: 60ch; margin: 0 0 24px; color: var(--text-secondary); }
 
 .acoes { display: flex; flex-wrap: wrap; gap: 8px; }
-
-.perfis { margin: var(--perfis-topo) 0 0; --perfis-topo: 28px; }
 
 .hero > .fluxo, .hero > .ilustrado { margin-top: 48px; }
 
@@ -199,9 +216,10 @@ footer p { pointer-events: auto; }
   .faixa::-webkit-scrollbar { display: none; }
   .faixa a { padding: 0 12px; }
   .faixa a:focus-visible { outline-offset: -2px; }
-  main { padding-top: 76px; }
+  /* os controles flutuantes ocupam a faixa logo abaixo do menu: o hero começa depois deles */
+  main { padding-top: 132px; }
   .hero { padding-top: 0; }
-  .hero-avatar { margin-bottom: 28px; }
+  .hero-topo { margin-bottom: 28px; }
   .hero .avatar { width: 44px; font-size: var(--text-base); }
   section + section { margin-top: 72px; }
   .projetos, .interesses { grid-template-columns: 1fr; }
