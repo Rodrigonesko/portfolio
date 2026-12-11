@@ -531,9 +531,9 @@
       passoA: ['....#.#..#.#....', '....#....#......'],
       passoB: ['....#.#..#.#....', '......#....#....'],
     };
-    const TERRACOTA = '217, 119, 87';
-    const TERRACOTA_SOMBRA = '140, 66, 44';
-    const TERRACOTA_LUZ = '240, 160, 128';
+    const TERRACOTA = '178, 122, 102';
+    const TERRACOTA_SOMBRA = '112, 72, 58';
+    const TERRACOTA_LUZ = '214, 174, 156';
 
     const pixel = e => Math.max(4, Math.round((meio.W < 720 ? 5 : 6.5) * e));
 

@@ -5,17 +5,17 @@
    derivados delas. --paper, --glyph e --signal-rgb também são lidos pela cena em canvas. */
 
 :root {
-  /* Oceano claro: verde-água sobre papel azulado */
-  --paper: #f3f7f7;
+  /* Oceano claro, sóbrio: cinza-gelo quase neutro, grafite e um azul-petróleo acinzentado */
+  --paper: #f5f6f6;
   --surface-solid: #ffffff;
-  --foreground: #13252a;
-  --text-secondary: #405a63;
-  --text-muted: #526a72;
-  --border: #dbe6e6;
-  --glyph: 19, 37, 42;
-  --signal: #1a6b69;
-  --signal-rgb: 31, 122, 120;
-  --success: #18735f;
+  --foreground: #1b2326;
+  --text-secondary: #4a5559;
+  --text-muted: #5c666a;
+  --border: #e1e5e6;
+  --glyph: 27, 35, 38;
+  --signal: #3d6466;
+  --signal-rgb: 61, 100, 102;
+  --success: #3f6b58;
 
   /* superfícies */
   --background: var(--paper);
@@ -74,25 +74,25 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  /* Oceano escuro: verde-água sobre azul-petróleo */
-  --paper: #0c1619;
-  --surface-solid: #132226;
-  --foreground: #e4eff0;
-  --text-secondary: #a9bec1;
-  --text-muted: #87a0a4;
-  --border: #213539;
-  --glyph: 214, 236, 236;
-  --signal: #6fd1c9;
-  --signal-rgb: 111, 209, 201;
-  --success: #6fd9ad;
+  /* Oceano escuro, sóbrio: grafite com um fio de azul e um verde-água apagado */
+  --paper: #111416;
+  --surface-solid: #181c1f;
+  --foreground: #e6e9ea;
+  --text-secondary: #aeb5b8;
+  --text-muted: #8f979b;
+  --border: #272c30;
+  --glyph: 222, 228, 230;
+  --signal: #8fb1ae;
+  --signal-rgb: 143, 177, 174;
+  --success: #8dbca2;
   --shadow-resting: 0 1px 2px oklch(0% 0 0 / .18);
   --shadow-raised: 0 8px 22px oklch(0% 0 0 / .22);
   --shadow-floating: 0 22px 55px oklch(0% 0 0 / .34);
 }
 
-/* perfil pessoal: coral */
-:root[data-perfil="pessoal"] { --signal: #b0485a; --signal-rgb: 176, 72, 90; }
-:root[data-theme="dark"][data-perfil="pessoal"] { --signal: #f0968f; --signal-rgb: 240, 150, 143; }
+/* perfil pessoal: argila apagada */
+:root[data-perfil="pessoal"] { --signal: #8a5850; --signal-rgb: 138, 88, 80; }
+:root[data-theme="dark"][data-perfil="pessoal"] { --signal: #c9a39a; --signal-rgb: 201, 163, 154; }
 
 @media (prefers-reduced-motion: reduce) {
   :root { --duration-spring: 0ms; }
