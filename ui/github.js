@@ -216,11 +216,11 @@
         : dias.reduce((s, d) => s + d.count, 0);
       document.getElementById('gh-total').textContent = `${total.toLocaleString('pt-BR')} contribuições`;
       grade.setAttribute('aria-label', `${total.toLocaleString('pt-BR')} contribuições no GitHub no último ano`);
+      // a seção começa escondida e só aparece com o mapa pronto: se o serviço falhar, ela não aparece
+      mapa.closest('section').hidden = false;
       desenhar(dias);
     } catch (e) {
-      document.getElementById('gh-erro').hidden = false;
-      rolagem.hidden = true;
-      legenda.hidden = true;
+      // sem mapa, a seção fica escondida; o GitHub continua nos links do topo e do contato
     }
   })();
 })();

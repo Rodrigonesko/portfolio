@@ -1,7 +1,7 @@
 /* Componentes adaptados do Arc UI (https://uiarc.dev) para CSS puro.
    MIT, Copyright (c) 2026 Elia Kuratli. Texto completo em ui/LICENCA-ARC.txt.
 
-   Índice: botão, troca de ícone, selo, avatar, navegação em abas, menu suspenso,
+   Índice: botão, troca de ícone, selo, avatar, navegação em abas, seta,
    controle segmentado, cartão, diálogo, linha do tempo, lista, fluxo, copiar,
    mapa de atividade. */
 
@@ -34,7 +34,7 @@
   box-shadow: var(--shadow-raised);
   backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
 }
-/* alterna só o visual; não dispara o encolhimento em quem abre um menu */
+/* alterna só o visual; não dispara o encolhimento em quem abre um diálogo */
 .botao[aria-haspopup]:active { transform: none; }
 @media (hover: hover) and (pointer: fine) {
   .botao--primario:hover { opacity: .9; box-shadow: var(--shadow-raised); }
@@ -117,40 +117,9 @@
 .faixa[data-salto] .faixa__marca { transition: opacity var(--duration-fast) var(--ease-standard); }
 .pilula .contato-btn[aria-current="true"] { text-decoration: underline 2px; text-underline-offset: 5px; }
 
-/* ---------- menu suspenso, com realce que desliza ---------- */
-.menu {
-  position: absolute; right: 0; top: calc(100% + 6px); z-index: 30;
-  width: 280px; padding: 5px;
-  display: grid; gap: 2px; isolation: isolate;
-  border: 1px solid var(--border); border-radius: var(--radius-panel);
-  background: var(--surface-raised); box-shadow: var(--shadow-floating);
-  transform-origin: top right;
-  animation: menu-entra var(--duration-standard) var(--ease-enter) both;
-}
-@keyframes menu-entra { from { opacity: 0; transform: translateY(-5px) scale(.97); } }
-.menu__marca {
-  position: absolute; z-index: -1; top: 0; left: 5px; right: 5px; height: 0;
-  border-radius: calc(var(--radius-panel) - 6px);
-  background: var(--surface-muted);
-  opacity: 0; pointer-events: none;
-}
-.menu[data-realce] .menu__marca { opacity: 1; }
-.menu[data-deslizar] .menu__marca { transition: transform var(--duration-spring) var(--ease-spring), height var(--duration-spring) var(--ease-spring), opacity var(--duration-fast) linear; }
-.menu__item {
-  display: grid; grid-template-columns: 22px 1fr 16px; gap: 10px; align-items: center;
-  width: 100%; min-height: 44px; padding: 8px 11px;
-  border: 0; border-radius: calc(var(--radius-panel) - 6px);
-  background: none; color: var(--foreground);
-  font: inherit; text-align: left; cursor: pointer;
-}
-.menu__item:focus-visible { outline-offset: -2px; }
-.menu__item strong { display: block; font-size: var(--text-sm); font-weight: 500; }
-.menu__item small { display: block; color: var(--text-muted); font-size: var(--text-xs); line-height: 1.4; }
-.menu__item > svg { width: 16px; height: 16px; color: var(--accent-strong); opacity: 0; }
-.menu__item[aria-checked="true"] > svg { opacity: 1; }
+/* ---------- seta de abrir e fechar ---------- */
 .chevron { color: var(--text-muted); transition: transform var(--duration-spring) var(--ease-spring); }
 [aria-expanded="true"] > .chevron { transform: rotate(180deg); }
-@media (prefers-reduced-motion: reduce) { .menu { animation: none; } .menu[data-deslizar] .menu__marca { transition: none; } }
 
 /* ---------- controle segmentado (dois itens) ---------- */
 .segmentado {

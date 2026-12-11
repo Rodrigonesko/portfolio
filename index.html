@@ -5,6 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rodrigo Onesko Dias | Desenvolvedor full stack</title>
 <meta name="description" content="Rodrigo Onesko Dias, desenvolvedor full stack (JavaScript e TypeScript) e administrador de TI na LPL Seguros.">
+<link rel="icon" href="imagens/icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="imagens/icone-180.png">
+<meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+<!-- prévia ao mandar o link (LinkedIn, WhatsApp, Slack...).
+     EDITAR: quando o site tiver endereço, troque o caminho de og:image pelo endereço completo
+     (ex.: https://seu-dominio/imagens/compartilhar.jpg); a maioria dos apps só lê imagem com endereço completo. -->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Rodrigo Onesko Dias | Desenvolvedor full stack">
+<meta property="og:description" content="Desenvolvedor full stack e administrador de TI. JavaScript, TypeScript, integrações e infraestrutura.">
+<meta property="og:image" content="imagens/compartilhar.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Rodrigo Onesko Dias, desenvolvedor full stack e administrador de TI, sobre um oceano desenhado em caracteres">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Inter:opsz,wght@14..32,400..600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -259,8 +275,9 @@
       <p class="sub">Este portfólio e exemplos de integração, aplicações web e infraestrutura.</p>
     </header>
     <div class="projetos">
-      <!-- EDITAR: substitua os três exemplos e suas ilustrações pelos projetos reais (e tire o selo "Exemplo"). -->
-      <article class="cartao cartao--projeto">
+      <!-- EDITAR: substitua os três exemplos e suas ilustrações pelos projetos reais (e tire o selo "Exemplo").
+           O primeiro, com a classe "destaque", ocupa a largura toda: deixe nele o projeto mais forte. -->
+      <article class="cartao cartao--projeto destaque">
         <div class="cartao__midia">
           <div class="cartao__zoom" role="img" aria-label="Diagrama de três canais conectados a uma fila de mensagens">
             <pre aria-hidden="true">
@@ -273,7 +290,7 @@
         <div class="cartao__corpo">
           <h3 class="cartao__titulo">Hub de integrações de comunicação</h3>
           <p class="cartao__texto">Serviço que centraliza o envio e o recebimento de mensagens entre canais diferentes, com fila, novas tentativas automáticas e registro de cada entrega.</p>
-          <ul class="selos"><li class="selo selo--destaque">TypeScript</li><li class="selo selo--destaque">Node.js</li><li class="selo selo--destaque">Filas</li><li class="selo selo--destaque">Webhooks</li></ul>
+          <ul class="selos"><li class="selo">TypeScript</li><li class="selo">Node.js</li><li class="selo">Filas</li><li class="selo">Webhooks</li></ul>
         </div>
       </article>
       <article class="cartao cartao--projeto">
@@ -293,7 +310,7 @@
         <div class="cartao__corpo">
           <h3 class="cartao__titulo">Painel corporativo interno</h3>
           <p class="cartao__texto">Aplicação web para o time acompanhar processos e indicadores num só lugar, no lugar de planilhas soltas.</p>
-          <ul class="selos"><li class="selo selo--destaque">React</li><li class="selo selo--destaque">API REST</li><li class="selo selo--destaque">SQL</li></ul>
+          <ul class="selos"><li class="selo">React</li><li class="selo">API REST</li><li class="selo">SQL</li></ul>
         </div>
       </article>
       <article class="cartao cartao--projeto">
@@ -312,7 +329,7 @@
         <div class="cartao__corpo">
           <h3 class="cartao__titulo">Automação de infraestrutura</h3>
           <p class="cartao__texto">Scripts e serviços que cuidam de backups, monitoramento e criação de acessos sem trabalho manual.</p>
-          <ul class="selos"><li class="selo selo--destaque">Node.js</li><li class="selo selo--destaque">Docker</li><li class="selo selo--destaque">Linux</li></ul>
+          <ul class="selos"><li class="selo">Node.js</li><li class="selo">Docker</li><li class="selo">Linux</li></ul>
         </div>
       </article>
       <article class="cartao cartao--projeto cartao--interativo">
@@ -324,7 +341,7 @@
         <div class="cartao__corpo">
           <h3 class="cartao__titulo">Este portfólio</h3>
           <p class="cartao__texto">Site com dois perfis e um oceano interativo no fundo. Peixes, tubarões e uma baleia são desenhados com caracteres em um canvas e reagem ao cursor.</p>
-          <ul class="selos"><li class="selo selo--destaque">HTML</li><li class="selo selo--destaque">CSS</li><li class="selo selo--destaque">JavaScript</li><li class="selo selo--destaque">Canvas</li></ul>
+          <ul class="selos"><li class="selo">HTML</li><li class="selo">CSS</li><li class="selo">JavaScript</li><li class="selo">Canvas</li></ul>
           <div class="cartao__acoes">
             <button type="button" class="botao botao--primario botao--sm cartao__gatilho" data-abre="detalhes-portfolio" aria-haspopup="dialog">Ver detalhes</button>
             <a class="botao botao--secundario botao--sm" href="https://github.com/Rodrigonesko/portfolio" target="_blank" rel="noopener">Código do portfólio</a>
@@ -335,7 +352,8 @@
   </section>
 
   <!-- ===================== GITHUB ===================== -->
-  <section id="github" aria-labelledby="t-gh" data-so="pro" data-menu="projetos">
+  <!-- fica escondida até o mapa carregar; se o serviço falhar, a seção simplesmente não aparece -->
+  <section id="github" aria-labelledby="t-gh" data-so="pro" data-menu="projetos" hidden>
     <div class="cartao mapa" id="gh-mapa">
       <header class="mapa__topo">
         <h2 id="t-gh"><span id="gh-total">Contribuições</span> no GitHub no último ano</h2>
@@ -358,7 +376,6 @@
         <span>Mais</span>
       </div>
       <div class="mapa__dica" id="gh-dica" aria-hidden="true"></div>
-      <p class="mapa__erro" id="gh-erro" hidden>Não foi possível carregar o mapa agora. <a href="https://github.com/Rodrigonesko" target="_blank" rel="noopener">Veja as contribuições direto no GitHub</a>.</p>
     </div>
   </section>
 
@@ -368,7 +385,7 @@
       <h2 id="t-stack">Stack</h2>
       <p class="sub">As ferramentas que uso no dia a dia.</p>
     </header>
-    <dl class="cartao lista">
+    <dl class="lista lista--solta">
       <div class="lista__linha">
         <dt>Linguagens</dt>
         <dd><ul class="selos"><li class="selo selo--contorno">JavaScript</li><li class="selo selo--contorno">TypeScript</li><li class="selo selo--contorno">SQL</li><li class="selo selo--contorno">Bash</li></ul></dd>
@@ -453,7 +470,7 @@
   <section id="agora" aria-labelledby="t-agora" data-so="pessoal">
     <header class="cabeca">
       <h2 id="t-agora">Agora</h2>
-      <p class="sub">O que estou fazendo neste momento. Atualizado em <time datetime="2026-11">novembro de 2026</time>.</p>
+      <p class="sub">O que estou fazendo neste momento.</p>
     </header>
     <dl class="cartao lista">
       <div class="lista__linha"><dt>Lendo</dt><dd>Título do livro, de Autor</dd></div>
@@ -474,7 +491,7 @@
         <div class="cartao__corpo">
           <h3 class="cartao__titulo">Este portfólio</h3>
           <p class="cartao__texto">HTML, CSS e um oceano em ASCII desenhado em canvas no fundo. Os peixes fogem do cursor e um clique faz um respingo que espalha o cardume e chama os tubarões. Em volta deles nadam uma baleia, um polvo e águas-vivas, e caranguejos passeiam no fim da página.</p>
-          <ul class="selos"><li class="selo selo--destaque">HTML</li><li class="selo selo--destaque">CSS</li><li class="selo selo--destaque">Canvas</li><li class="selo selo--destaque">ASCII</li></ul>
+          <ul class="selos"><li class="selo">HTML</li><li class="selo">CSS</li><li class="selo">Canvas</li><li class="selo">ASCII</li></ul>
           <div class="cartao__acoes"><a class="botao botao--secundario botao--sm" href="https://github.com/Rodrigonesko" target="_blank" rel="noopener">Código</a></div>
         </div>
       </article>
@@ -483,7 +500,7 @@
         <div class="cartao__corpo">
           <h3 class="cartao__titulo">Nome do projeto</h3>
           <p class="cartao__texto">O que ele faz e por que você resolveu construir.</p>
-          <ul class="selos"><li class="selo selo--destaque">Tecnologia</li></ul>
+          <ul class="selos"><li class="selo">Tecnologia</li></ul>
           <div class="cartao__acoes"><a class="botao botao--secundario botao--sm" href="#">Código</a></div>
         </div>
       </article>
@@ -491,7 +508,7 @@
         <div class="cartao__corpo">
           <h3 class="cartao__titulo">Nome do projeto</h3>
           <p class="cartao__texto">O que ele faz e por que você resolveu construir.</p>
-          <ul class="selos"><li class="selo selo--destaque">Tecnologia</li></ul>
+          <ul class="selos"><li class="selo">Tecnologia</li></ul>
           <div class="cartao__acoes"><a class="botao botao--secundario botao--sm" href="#">Código</a></div>
         </div>
       </article>

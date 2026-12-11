@@ -31,10 +31,9 @@ Código mais operação: Rodrigo desenvolve o software e também administra a in
 ## Capabilities and Constraints
 
 - Hoje o site é HTML, CSS e JavaScript puros, sem build (`index.html`, `oceano.js`, `oceano-especies.js` e a pasta `ui/`). Manter assim não foi declarado obrigatório.
-- Dependências externas: Google Fonts e a API `github-contributions-api.jogruber.de` para o mapa de contribuições (com mensagem alternativa quando falha).
+- Dependências externas: Google Fonts e a API `github-contributions-api.jogruber.de` para o mapa de contribuições (se ela falhar, a seção do mapa não aparece).
 - Modo claro ou escuro, perfil e pausa da animação ficam salvos em `localStorage`.
 - Comentários `EDITAR` em `index.html` marcam o conteúdo que ainda precisa ser preenchido.
-- `oceano-lateral.js` não é carregado por `index.html`.
 - Em aberto: domínio, hospedagem e idiomas além do português.
 
 ## Brand Commitments
@@ -75,4 +74,4 @@ Não há depoimentos, clientes citados, métricas nem estudos de caso.
 
 ## Accessibility & Inclusion
 
-Nenhum padrão formal foi definido. O site já oferece e deve manter: link para pular ao conteúdo, foco visível, navegação do menu de temas pelo teclado, respeito a "reduzir movimento" e botão para pausar a animação.
+Nenhum padrão formal foi definido. O site já oferece e deve manter: link para pular ao conteúdo, foco visível, navegação pelo teclado (menu de seções e troca de perfil), respeito a "reduzir movimento" e botão para pausar a animação.

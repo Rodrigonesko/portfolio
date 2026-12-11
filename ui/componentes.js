@@ -36,66 +36,6 @@
     };
   }
 
-  // menu suspenso de escolha única
-  function menu({ botao, painel, aoEscolher }) {
-    const itens = [...painel.querySelectorAll('[role="menuitemradio"]')];
-    const marca = painel.querySelector('.menu__marca');
-
-    // com o ponteiro o realce desliza; pelo teclado ele pula direto
-    function realcar(item, deslizar) {
-      painel.toggleAttribute('data-deslizar', deslizar && painel.hasAttribute('data-realce'));
-      marca.style.height = item.offsetHeight + 'px';
-      marca.style.transform = `translateY(${item.offsetTop}px)`;
-      painel.setAttribute('data-realce', '');
-    }
-    function abrir(focar) {
-      painel.removeAttribute('data-realce');
-      painel.hidden = false;
-      botao.setAttribute('aria-expanded', 'true');
-      if (focar) (itens.find(i => i.getAttribute('aria-checked') === 'true') || itens[0]).focus();
-    }
-    function fechar(devolverFoco) {
-      if (painel.hidden) return;
-      painel.hidden = true;
-      botao.setAttribute('aria-expanded', 'false');
-      if (devolverFoco) botao.focus();
-    }
-
-    // detail 0 = acionado pelo teclado: o foco entra no menu
-    botao.addEventListener('click', e => (painel.hidden ? abrir(e.detail === 0) : fechar(false)));
-    botao.addEventListener('keydown', e => {
-      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); abrir(true); }
-    });
-    itens.forEach((item, i) => {
-      item.addEventListener('click', () => { aoEscolher(item); fechar(true); });
-      item.addEventListener('pointermove', () => realcar(item, true));
-      item.addEventListener('focus', () => realcar(item, false));
-      item.addEventListener('keydown', e => {
-        const destino = {
-          ArrowDown: (i + 1) % itens.length,
-          ArrowUp: (i - 1 + itens.length) % itens.length,
-          Home: 0,
-          End: itens.length - 1,
-        }[e.key];
-        if (destino !== undefined) { e.preventDefault(); itens[destino].focus(); }
-        if (e.key === 'Tab') fechar(false);
-      });
-    });
-    painel.addEventListener('pointerleave', () => {
-      const focado = itens.find(i => i === document.activeElement);
-      if (focado) realcar(focado, true); else painel.removeAttribute('data-realce');
-    });
-    document.addEventListener('pointerdown', e => {
-      if (!painel.contains(e.target) && !botao.contains(e.target)) fechar(false);
-    });
-
-    return {
-      get aberto() { return !painel.hidden; },
-      fechar,
-      marcar(item) { itens.forEach(i => i.setAttribute('aria-checked', String(i === item))); },
-    };
-  }
-
   // controle segmentado: um só item na ordem do Tab, setas trocam a escolha
   function segmentado(grupo, aoEscolher) {
     const botoes = [...grupo.querySelectorAll('button')];
@@ -220,5 +160,5 @@
     });
   }
 
-  window.Componentes = { trocar, abas, menu, segmentado, linhaDoTempo, detalhes, copiar };
+  window.Componentes = { trocar, abas, segmentado, linhaDoTempo, detalhes, copiar };
 })();

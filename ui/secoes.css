@@ -83,8 +83,8 @@ h2 { margin: 0 0 8px; font: 600 var(--text-3xl)/1.12 var(--font-display); letter
 
 /* proteção de leitura: um véu da cor do papel, de bordas suaves, entre a cena e o texto solto.
    Os blocos não criam contexto de empilhamento: assim todo véu fica atrás de todo o texto. */
-.cabeca, .hero-cabecalho, .hero-detalhes, footer p { position: relative; }
-:root :is(.cabeca, .hero-cabecalho, .hero-detalhes, footer p)::before {
+.cabeca, .hero-cabecalho, .hero-detalhes, .lista--solta, footer p { position: relative; }
+:root :is(.cabeca, .hero-cabecalho, .hero-detalhes, .lista--solta, footer p)::before {
   content: ""; position: absolute; inset: -18px -26px; z-index: -1;
   background: var(--paper); opacity: .9;
   border-radius: 32px; filter: blur(14px);
@@ -127,14 +127,27 @@ h2 { margin: 0 0 8px; font: 600 var(--text-3xl)/1.12 var(--font-display); letter
 .hero > .fluxo, .hero > .ilustrado { margin-top: 48px; }
 
 /* ---------- projetos ---------- */
-.projetos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+/* um em destaque e os outros em três colunas; com outro número de projetos, ajuste o 3 */
+.projetos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+/* o projeto mais forte ocupa a largura toda, com a ilustração ao lado do texto */
 .projetos .destaque { grid-column: 1 / -1; }
+@media (min-width: 721px) {
+  .projetos .destaque { flex-direction: row; }
+  .projetos .destaque .cartao__midia { flex: 0 0 48%; aspect-ratio: auto; min-height: 232px; border-bottom: 0; border-right: 1px solid var(--border); }
+  .projetos .destaque .cartao__corpo { justify-content: center; padding: 28px 30px; }
+  .projetos .destaque .cartao__titulo { margin-bottom: 8px; font-size: var(--text-xl); }
+  .projetos .destaque .cartao__texto { margin-bottom: 20px; font-size: var(--text-base); }
+  .projetos .destaque .cartao__corpo > .selos { margin-top: 0; }
+}
+
+/* ---------- stack: lista solta, sem caixa, para variar o ritmo da página ---------- */
+.lista.lista--solta { padding: 0; }
+.lista--solta .lista__linha { padding: 16px 0; }
+.lista--solta .lista__linha:first-child { padding-top: 4px; }
 
 /* ---------- mapa do GitHub ---------- */
 .mapa__topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-bottom: 20px; }
 .mapa__topo h2 { margin: 0; font-size: var(--text-xl); letter-spacing: -.02em; }
-.mapa__erro { margin: 12px 0 0; color: var(--text-secondary); font-size: var(--text-sm); }
-.mapa__erro a { text-underline-offset: 3px; }
 
 /* ---------- formação ---------- */
 .formacao__certificacoes { display: block; }
@@ -174,7 +187,7 @@ footer p { pointer-events: auto; }
 
 /* ---------- responsivo ---------- */
 @media (max-width: 940px) {
-  :root :is(.cabeca, .hero-cabecalho, .hero-detalhes, footer p)::before { inset: -18px -16px; }
+  :root :is(.cabeca, .hero-cabecalho, .hero-detalhes, .lista--solta, footer p)::before { inset: -18px -16px; }
 }
 /* em telas intermediárias, os controles viram ícones para deixar espaço ao menu central */
 @media (max-width: 1580px) {
