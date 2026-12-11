@@ -1,11 +1,7 @@
 /* Estrutura da página e seções: cabeçalho, hero, experiência, projetos, perfil pessoal,
    contato e rodapé. Os componentes ficam em componentes.css. */
 
-/* ---------- visibilidade por tema e perfil ---------- */
-:root:not([data-cena="dossel"]) [data-cena-so="dossel"],
-:root:not([data-cena="oceano"]) [data-cena-so="oceano"],
-:root:not([data-cena="matcha"]) [data-cena-so="matcha"] { display: none !important; }
-
+/* ---------- visibilidade por perfil e pela animação ---------- */
 /* dicas de clique que só valem com a animação rodando, e o aviso de pausa */
 [data-pausado] [data-so-animando],
 :root:not([data-pausado]) [data-so-pausado] { display: none; }
@@ -55,7 +51,6 @@ a { color: inherit; }
 .topo .pilula { pointer-events: auto; }
 .controles { position: fixed; top: 18px; right: 20px; z-index: 21; display: flex; gap: 6px; }
 .controles .botao { min-width: var(--control-md); padding: 0 13px; }
-.seletor-cena { position: relative; }
 
 /* modo "só a arte": a página continua ocupando espaço para a rolagem da cena funcionar */
 [data-so-arte] :is(.pular, .topo, main, footer) { visibility: hidden; }
@@ -151,15 +146,14 @@ h2 { margin: 0 0 8px; font: 600 var(--text-3xl)/1.12 var(--font-display); letter
 
 footer {
   position: relative; z-index: 1;
-  /* espaço livre no fim para o jardim zen do Matcha aparecer sem nada por cima */
-  padding: 24px 16px 220px;
+  /* espaço no fim para os caranguejos do Oceano; o clique passa pelo rodapé até a cena */
+  padding: 24px 16px 132px;
+  pointer-events: none;
   color: var(--text-muted); font-size: var(--text-sm); text-align: center;
   text-shadow: 0 0 2px var(--paper), 0 0 8px var(--paper);
 }
 footer p { width: fit-content; max-width: 100%; margin: 0 auto; }
-/* espaço no fim para os caranguejos do Oceano; o clique passa pelo rodapé até a cena */
-[data-cena="oceano"] footer { padding-bottom: 132px; pointer-events: none; }
-[data-cena="oceano"] footer p { pointer-events: auto; }
+footer p { pointer-events: auto; }
 
 /* ---------- responsivo ---------- */
 @media (max-width: 940px) {
@@ -176,7 +170,6 @@ footer p { width: fit-content; max-width: 100%; margin: 0 auto; }
 /* sem espaço ao lado do menu: os controles vão para a linha de baixo e rolam com a página */
 @media (max-width: 960px) {
   .controles { position: absolute; top: 76px; }
-  .seletor-cena .menu { right: -50px; transform-origin: top right; }
 }
 @media (max-width: 960px), (min-width: 1180px) {
   #arte-btn .rotulo { display: inline; }

@@ -1,18 +1,15 @@
-/* Liga a página: cenas do fundo, controles, perfil e menu de seções. */
+/* Liga a página: oceano do fundo, controles, perfil e menu de seções. */
 (() => {
   'use strict';
-  const { trocar, abas, menu, segmentado, linhaDoTempo, detalhes, copiar } = window.Componentes;
+  const { trocar, abas, segmentado, linhaDoTempo, detalhes, copiar } = window.Componentes;
   const canvas = document.getElementById('fundo');
   const root = document.documentElement;
   const reduzir = matchMedia('(prefers-reduced-motion: reduce)');
 
   document.getElementById('ano').textContent = new Date().getFullYear();
 
-  // cenas do fundo: uma por tema
-  const CENAS = { oceano: Oceano, dossel: Dossel, matcha: Jardim };
-  const NOMES = { oceano: 'Oceano', dossel: 'Dossel', matcha: 'Matcha' };
-  const cenaAtiva = () => CENAS[root.dataset.cena] || Oceano;
-  for (const [nome, cena] of Object.entries(CENAS)) cena.iniciar(canvas, nome === root.dataset.cena);
+  // cena do fundo: o oceano
+  Oceano.iniciar(canvas, true);
 
   // pausar
   const bPausa = document.getElementById('pausar');
@@ -25,8 +22,8 @@
     bPausa.title = pausado ? 'Retomar animações' : 'Pausar animações';
     bPausa.setAttribute('aria-label', bPausa.title);
     trocar(bPausa, pausado ? 'tocar' : 'pausar');
-    // o botão vale para as cenas do fundo e para a ilustração de "Onde eu atuo"
-    [...Object.values(CENAS), window.Ilustracao].forEach(c => c?.pausar(pausado));
+    // o botão vale para o oceano do fundo e para a ilustração de "Onde eu atuo"
+    [Oceano, window.Ilustracao].forEach(c => c?.pausar(pausado));
   }
   bPausa.addEventListener('click', () => {
     pausado = !pausado;
@@ -50,7 +47,7 @@
     root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
     try { localStorage.setItem('tema', root.dataset.theme); } catch (e) {}
     aplicarRotuloTema();
-    cenaAtiva().atualizarCores();
+    Oceano.atualizarCores();
   });
   aplicarRotuloTema();
 
@@ -71,30 +68,6 @@
   }
   bArte.hidden = false;
   bArte.addEventListener('click', () => mostrarSoArte(!root.hasAttribute('data-so-arte')));
-
-  // seletor de tema (cena + paleta)
-  const bCena = document.getElementById('cena-btn');
-  const itensCena = [...document.querySelectorAll('[data-cena-btn]')];
-  const menuCena = menu({
-    botao: bCena,
-    painel: document.getElementById('cena-menu'),
-    aoEscolher: item => trocarCena(item.dataset.cenaBtn),
-  });
-  function marcarCena() {
-    const c = root.dataset.cena;
-    document.getElementById('cena-rotulo').textContent = NOMES[c];
-    bCena.setAttribute('aria-label', 'Tema: ' + NOMES[c] + '. Escolher tema');
-    menuCena.marcar(itensCena.find(i => i.dataset.cenaBtn === c));
-  }
-  function trocarCena(c) {
-    if (c === root.dataset.cena || !CENAS[c]) return;
-    cenaAtiva().ativar(false);
-    root.dataset.cena = c;
-    try { localStorage.setItem('cena', c); } catch (e) {}
-    marcarCena();
-    CENAS[c].ativar(true);
-  }
-  marcarCena();
 
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return;
@@ -177,10 +150,10 @@
       // no topo da página não há rolagem para devolver: a diferença vira espaço acima do seletor
       const resto = antes - botao.getBoundingClientRect().top;
       if (resto > 0.5) seletor.style.marginTop = `calc(var(--perfis-topo) + ${resto}px)`;
-      // atualiza a paleta e dispara o efeito da cena ativa
-      cenaAtiva().atualizarCores();
+      // atualiza a paleta e faz um respingo no oceano
+      Oceano.atualizarCores();
       const r = botao.getBoundingClientRect();
-      cenaAtiva().bolhas(r.left + r.width / 2, r.top + r.height / 2, 14);
+      Oceano.bolhas(r.left + r.width / 2, r.top + r.height / 2, 14);
       main.classList.remove('trocando');
       marcarSecao();
     };

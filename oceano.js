@@ -713,7 +713,7 @@
     fs = Math.round(C * 0.95);
     cols = Math.ceil(W / C) + 1;
     rows = Math.ceil(H / C) + 1;
-    // só a cena ativa mexe no canvas (as duas compartilham o mesmo elemento)
+    // só mexe no canvas enquanto está ativa
     if (ativo) {
       canvas.width = Math.round(W * dpr);
       canvas.height = Math.round(H * dpr);

@@ -26,13 +26,13 @@ Código mais operação: Rodrigo desenvolve o software e também administra a in
 - Site de página única em português (pt-BR).
 - **Perfil Profissional** (padrão): sobre, contribuições no GitHub, experiência, formação, projetos, stack e contato.
 - **Perfil Pessoal**: sobre, interesses, "agora", criações e contato. Pode ser aberto direto pelo link `?perfil=pessoal`.
-- Três temas, **Oceano** (padrão), **Dossel** e **Matcha**, cada um com versão clara e escura e uma cena animada no fundo.
+- Um único tema, **Oceano**, com versão clara e escura e uma cena animada no fundo. Os temas Dossel e Matcha foram retirados.
 
 ## Capabilities and Constraints
 
-- Hoje o site é HTML, CSS e JavaScript puros, sem build (`index.html`, `oceano.js`, `dossel.js`, `jardim.js` e a pasta `ui/`). Manter assim não foi declarado obrigatório.
+- Hoje o site é HTML, CSS e JavaScript puros, sem build (`index.html`, `oceano.js`, `oceano-especies.js` e a pasta `ui/`). Manter assim não foi declarado obrigatório.
 - Dependências externas: Google Fonts e a API `github-contributions-api.jogruber.de` para o mapa de contribuições (com mensagem alternativa quando falha).
-- Tema, perfil e cena escolhidos ficam salvos em `localStorage`.
+- Modo claro ou escuro, perfil e pausa da animação ficam salvos em `localStorage`.
 - Comentários `EDITAR` em `index.html` marcam o conteúdo que ainda precisa ser preenchido.
 - `oceano-lateral.js` não é carregado por `index.html`.
 - Em aberto: domínio, hospedagem e idiomas além do português.
@@ -41,7 +41,7 @@ Código mais operação: Rodrigo desenvolve o software e também administra a in
 
 Precisam ser preservados em qualquer trabalho de design:
 
-- As **cenas ASCII** em canvas dos temas Oceano e Matcha, com interação pelo cursor.
+- A **cena ASCII** do Oceano em canvas, com interação pelo cursor.
 - Os **dois perfis**, Profissional e Pessoal, inclusive o link `?perfil=pessoal`.
 - Os modos **claro e escuro** em cada tema.
 
@@ -51,7 +51,7 @@ Real:
 
 - Nome, cargo atual (Administrador de TI na LPL Seguros, desde 2024).
 - Perfil no GitHub: https://github.com/Rodrigonesko (alimenta o mapa de contribuições).
-- Este próprio portfólio, como projeto com código e cenas funcionando.
+- Este próprio portfólio, como projeto com código e a cena do Oceano funcionando.
 
 Ainda provisório no site. Não tratar como fato nem completar com dados inventados:
 
@@ -71,7 +71,7 @@ Não há depoimentos, clientes citados, métricas nem estudos de caso.
 1. Quem avalia para uma vaga e quem procura um prestador precisam, com a mesma facilidade, entender o que Rodrigo faz e como falar com ele.
 2. Código e operação aparecem juntos: é o que diferencia o perfil.
 3. Nada é inventado: sem dado real, o conteúdo continua visivelmente pendente ou sai da página.
-4. As cenas, os dois perfis e os modos claro e escuro fazem parte do produto e sobrevivem a mudanças de design.
+4. A cena do Oceano, os dois perfis e os modos claro e escuro fazem parte do produto e sobrevivem a mudanças de design.
 
 ## Accessibility & Inclusion
 

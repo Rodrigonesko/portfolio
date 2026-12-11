@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" data-theme="light" data-perfil="pro" data-cena="oceano">
+<html lang="pt-BR" data-theme="light" data-perfil="pro">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -18,9 +18,6 @@
     var p = new URLSearchParams(location.search).get('perfil');
     if (p !== 'pessoal' && p !== 'pro') { p = null; try { p = localStorage.getItem('perfil'); } catch (e) {} }
     document.documentElement.dataset.perfil = p === 'pessoal' ? 'pessoal' : 'pro';
-    // tema visual (cena do fundo + paleta); padrão: oceano
-    var c = null; try { c = localStorage.getItem('cena'); } catch (e) {}
-    document.documentElement.dataset.cena = ['oceano', 'dossel', 'matcha'].includes(c) ? c : 'oceano';
   })();
 </script>
 <!-- Componentes adaptados do Arc UI (https://uiarc.dev), licença MIT: ver ui/LICENCA-ARC.txt -->
@@ -65,31 +62,6 @@
     </span>
     <span class="rotulo">Pausar</span>
   </button>
-  <div class="seletor-cena">
-    <button type="button" class="botao botao--flutuante" id="cena-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="cena-menu" title="Escolher tema">
-      <span class="amostra atual" aria-hidden="true"></span>
-      <span class="rotulo" id="cena-rotulo">Oceano</span>
-      <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-    </button>
-    <div class="menu" id="cena-menu" role="menu" aria-label="Temas" hidden>
-      <span class="menu__marca" aria-hidden="true"></span>
-      <button type="button" class="menu__item" role="menuitemradio" aria-checked="false" data-cena-btn="oceano">
-        <span class="amostra oceano" aria-hidden="true"></span>
-        <span><strong>Oceano</strong><small>Tubarões, baleia, polvo e águas-vivas</small></span>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>
-      </button>
-      <button type="button" class="menu__item" role="menuitemradio" aria-checked="false" data-cena-btn="dossel">
-        <span class="amostra dossel" aria-hidden="true"></span>
-        <span><strong>Dossel</strong><small>Gavião, garças, araras e bandos</small></span>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>
-      </button>
-      <button type="button" class="menu__item" role="menuitemradio" aria-checked="false" data-cena-btn="matcha">
-        <span class="amostra matcha" aria-hidden="true"></span>
-        <span><strong>Matcha</strong><small>Bambus, folhas caindo e jardim zen</small></span>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>
-      </button>
-    </div>
-  </div>
   <button type="button" class="botao botao--flutuante" id="tema" title="Alternar tema">
     <span class="troca" aria-hidden="true">
       <svg data-icone="lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
@@ -345,7 +317,7 @@
         </div>
         <div class="cartao__corpo">
           <h3 class="cartao__titulo">Este portfólio</h3>
-          <p class="cartao__texto">Site com dois perfis e três cenas interativas. Peixes, aves e bambus são desenhados com caracteres em um canvas e reagem ao cursor.</p>
+          <p class="cartao__texto">Site com dois perfis e um oceano interativo no fundo. Peixes, tubarões e uma baleia são desenhados com caracteres em um canvas e reagem ao cursor.</p>
           <ul class="selos"><li class="selo selo--destaque">HTML</li><li class="selo selo--destaque">CSS</li><li class="selo selo--destaque">JavaScript</li><li class="selo selo--destaque">Canvas</li></ul>
           <div class="cartao__acoes">
             <button type="button" class="botao botao--primario botao--sm cartao__gatilho" data-abre="detalhes-portfolio" aria-haspopup="dialog">Ver detalhes</button>
@@ -495,7 +467,7 @@
       <article class="cartao cartao--projeto destaque">
         <div class="cartao__corpo">
           <h3 class="cartao__titulo">Este portfólio</h3>
-          <p class="cartao__texto">HTML, CSS e cenas em ASCII desenhadas em canvas no fundo, uma para cada tema. No Oceano, os peixes fogem do cursor e um clique faz um respingo que espalha o cardume e chama os tubarões. Em volta deles nadam uma baleia, um polvo e águas-vivas, e caranguejos passeiam no fim da página. No Dossel, um gavião plana em círculos e mergulha atrás das andorinhas, enquanto garças, um casal de araras e um bando de periquitos cruzam o céu; um clique faz uma rajada de vento. No Matcha, o cursor vira vento entre os bambus, e no fim da página aparece um jardim zen.</p>
+          <p class="cartao__texto">HTML, CSS e um oceano em ASCII desenhado em canvas no fundo. Os peixes fogem do cursor e um clique faz um respingo que espalha o cardume e chama os tubarões. Em volta deles nadam uma baleia, um polvo e águas-vivas, e caranguejos passeiam no fim da página.</p>
           <ul class="selos"><li class="selo selo--destaque">HTML</li><li class="selo selo--destaque">CSS</li><li class="selo selo--destaque">Canvas</li><li class="selo selo--destaque">ASCII</li></ul>
           <div class="cartao__acoes"><a class="botao botao--secundario botao--sm" href="https://github.com/Rodrigonesko" target="_blank" rel="noopener">Código</a></div>
         </div>
@@ -556,7 +528,7 @@
   </section>
 </main>
 
-<footer><p>© <span id="ano">2026</span> Rodrigo Onesko Dias. <span data-so-animando><span data-cena-so="oceano">Clique no fundo para espalhar o cardume.</span><span data-cena-so="dossel">Clique no fundo para espalhar os bandos.</span><span data-cena-so="matcha">Clique no fundo para sacudir os bambus.</span></span> <span data-so-pausado>As animações estão pausadas.</span></p></footer>
+<footer><p>© <span id="ano">2026</span> Rodrigo Onesko Dias. <span data-so-animando>Clique no fundo para espalhar o cardume.</span> <span data-so-pausado>As animações estão pausadas.</span></p></footer>
 
 <!-- fica fora de <main>, que não recebe o cursor entre os blocos -->
 <dialog class="dialogo" id="detalhes-portfolio" aria-labelledby="det-portfolio">
@@ -566,15 +538,13 @@
   </button>
   <div class="dialogo__corpo">
     <h2 id="det-portfolio">Este portfólio</h2>
-    <p>HTML, CSS e cenas em ASCII desenhadas em canvas no fundo, uma para cada tema. No Oceano, os peixes fogem do cursor e um clique faz um respingo que espalha o cardume e chama os tubarões. Em volta deles nadam uma baleia, um polvo e águas-vivas, e caranguejos passeiam no fim da página. No Dossel, um gavião plana em círculos e mergulha atrás das andorinhas, enquanto garças, um casal de araras e um bando de periquitos cruzam o céu; um clique faz uma rajada de vento. No Matcha, o cursor vira vento entre os bambus, e no fim da página aparece um jardim zen.</p>
+    <p>HTML, CSS e um oceano em ASCII desenhado em canvas no fundo. Os peixes fogem do cursor e um clique faz um respingo que espalha o cardume e chama os tubarões. Em volta deles nadam uma baleia, um polvo e águas-vivas, e caranguejos passeiam no fim da página.</p>
     <a class="botao botao--primario" href="https://github.com/Rodrigonesko/portfolio" target="_blank" rel="noopener">Código do portfólio</a>
   </div>
 </dialog>
 
 <script src="oceano-especies.js"></script>
 <script src="oceano.js"></script>
-<script src="dossel.js"></script>
-<script src="jardim.js"></script>
 <script src="ui/componentes.js"></script>
 <script src="ui/github.js"></script>
 <script src="ui/ilustracao.js"></script>

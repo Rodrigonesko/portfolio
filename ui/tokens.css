@@ -1,21 +1,21 @@
 /* Fundação visual adaptada do Arc UI (https://uiarc.dev).
    MIT, Copyright (c) 2026 Elia Kuratli. Texto completo em ui/LICENCA-ARC.txt.
 
-   Cada tema define só as cores de base; os tokens com os nomes do Arc são derivados delas.
-   --paper, --glyph e --signal-rgb também são lidos pelas cenas em canvas. */
+   O tema Oceano (claro e escuro) define só as cores de base; os tokens com os nomes do Arc são
+   derivados delas. --paper, --glyph e --signal-rgb também são lidos pela cena em canvas. */
 
 :root {
-  /* Matcha claro (os outros temas sobrescrevem abaixo) */
-  --paper: #f6f8fb;
+  /* Oceano claro: verde-água sobre papel azulado */
+  --paper: #f3f7f7;
   --surface-solid: #ffffff;
-  --foreground: #172033;
-  --text-secondary: #4d5870;
-  --text-muted: #606a81;
-  --border: #e3e8f0;
-  --glyph: 23, 32, 51;
-  --signal: #56702b;
-  --signal-rgb: 86, 112, 43;
-  --success: #38761d;
+  --foreground: #13252a;
+  --text-secondary: #405a63;
+  --text-muted: #526a72;
+  --border: #dbe6e6;
+  --glyph: 19, 37, 42;
+  --signal: #1a6b69;
+  --signal-rgb: 31, 122, 120;
+  --success: #18735f;
 
   /* superfícies */
   --background: var(--paper);
@@ -74,38 +74,7 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --paper: #141414;
-  --surface-solid: #1d1d1d;
-  --foreground: #ececea;
-  --text-secondary: #b4b4b1;
-  --text-muted: #979794;
-  --border: #2f2f2f;
-  --glyph: 232, 232, 228;
-  --signal: #a9c47f;
-  --signal-rgb: 169, 196, 127;
-  --success: #a9d07f;
-  --shadow-resting: 0 1px 2px oklch(0% 0 0 / .18);
-  --shadow-raised: 0 8px 22px oklch(0% 0 0 / .22);
-  --shadow-floating: 0 22px 55px oklch(0% 0 0 / .34);
-}
-
-/* Matcha, perfil pessoal: ameixa */
-:root[data-perfil="pessoal"] { --signal: #7e4a8f; --signal-rgb: 126, 74, 143; }
-:root[data-theme="dark"][data-perfil="pessoal"] { --signal: #c9a2d8; --signal-rgb: 201, 162, 216; }
-
-/* Oceano: verde-água sobre azul-petróleo */
-:root[data-cena="oceano"] {
-  --paper: #f3f7f7;
-  --foreground: #13252a;
-  --text-secondary: #405a63;
-  --text-muted: #526a72;
-  --border: #dbe6e6;
-  --glyph: 19, 37, 42;
-  --signal: #1a6b69;
-  --signal-rgb: 31, 122, 120;
-  --success: #18735f;
-}
-:root[data-cena="oceano"][data-theme="dark"] {
+  /* Oceano escuro: verde-água sobre azul-petróleo */
   --paper: #0c1619;
   --surface-solid: #132226;
   --foreground: #e4eff0;
@@ -116,37 +85,14 @@
   --signal: #6fd1c9;
   --signal-rgb: 111, 209, 201;
   --success: #6fd9ad;
+  --shadow-resting: 0 1px 2px oklch(0% 0 0 / .18);
+  --shadow-raised: 0 8px 22px oklch(0% 0 0 / .22);
+  --shadow-floating: 0 22px 55px oklch(0% 0 0 / .34);
 }
-:root[data-cena="oceano"][data-perfil="pessoal"] { --signal: #b0485a; --signal-rgb: 176, 72, 90; }
-:root[data-cena="oceano"][data-theme="dark"][data-perfil="pessoal"] { --signal: #f0968f; --signal-rgb: 240, 150, 143; }
 
-/* Dossel: copas e luz filtrada */
-:root[data-cena="dossel"] {
-  --paper: #edf1e5;
-  --surface-solid: #f9fbf1;
-  --foreground: #193a33;
-  --text-secondary: #3a5548;
-  --text-muted: #4c6353;
-  --border: #c9d6c5;
-  --glyph: 39, 78, 60;
-  --signal: #246449;
-  --signal-rgb: 36, 100, 73;
-  --success: #2f6b2a;
-}
-:root[data-cena="dossel"][data-theme="dark"] {
-  --paper: #102421;
-  --surface-solid: #182f28;
-  --foreground: #edf1da;
-  --text-secondary: #c3d3bf;
-  --text-muted: #a6bba4;
-  --border: #304b40;
-  --glyph: 165, 199, 162;
-  --signal: #b2d69c;
-  --signal-rgb: 178, 214, 156;
-  --success: #bbd788;
-}
-:root[data-cena="dossel"][data-perfil="pessoal"] { --signal: #934822; --signal-rgb: 147, 72, 34; }
-:root[data-cena="dossel"][data-theme="dark"][data-perfil="pessoal"] { --signal: #efb578; --signal-rgb: 239, 181, 120; }
+/* perfil pessoal: coral */
+:root[data-perfil="pessoal"] { --signal: #b0485a; --signal-rgb: 176, 72, 90; }
+:root[data-theme="dark"][data-perfil="pessoal"] { --signal: #f0968f; --signal-rgb: 240, 150, 143; }
 
 @media (prefers-reduced-motion: reduce) {
   :root { --duration-spring: 0ms; }
