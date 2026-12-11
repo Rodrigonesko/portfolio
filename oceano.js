@@ -67,6 +67,8 @@
       paper: s.getPropertyValue('--paper').trim(),
       glyph: s.getPropertyValue('--glyph').trim(),
       signal: s.getPropertyValue('--signal-rgb').trim(),
+      // a cor de destaque só aparece no rastro e no brilho dos peixes
+      destaque: s.getPropertyValue('--destaque-rgb').trim() || s.getPropertyValue('--signal-rgb').trim(),
       escuro: root.dataset.theme === 'dark',
     };
     cores.paperRgb = hexParaRgb(cores.paper);
@@ -624,8 +626,8 @@
     ctx.globalAlpha = 1;
     ctx.drawImage(grade, 0, 0, W, H);
 
-    // células acesas pelo rastro
-    const sig = cores.signal;
+    // células acesas pelo rastro, na cor de destaque
+    const sig = cores.destaque;
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
         const v = rastro[r * cols + c];

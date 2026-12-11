@@ -15,7 +15,11 @@
   --glyph: 23, 23, 23;
   --signal: #404040;
   --signal-rgb: 64, 64, 64;
-  --success: #3d3d3d;
+  /* a única cor da interface: botão principal, selos, links, ilustração e o rastro do oceano */
+  --destaque: #2a4bd7;
+  --destaque-rgb: 42, 75, 215;
+  --sobre-destaque: #ffffff;
+  --success: var(--destaque);
 
   /* superfícies */
   --background: var(--paper);
@@ -26,9 +30,9 @@
   --border-strong: color-mix(in oklab, var(--foreground) 22%, var(--surface-solid));
 
   /* destaque */
-  --accent: var(--signal);
-  --accent-strong: color-mix(in oklab, var(--signal) 84%, var(--foreground));
-  --accent-subtle: color-mix(in oklab, var(--signal) 11%, transparent);
+  --accent: var(--destaque);
+  --accent-strong: color-mix(in oklab, var(--destaque) 84%, var(--foreground));
+  --accent-subtle: color-mix(in oklab, var(--destaque) 11%, transparent);
 
   --shadow-resting: 0 1px 2px oklch(0% 0 0 / .035);
   --shadow-raised: 0 6px 18px oklch(0% 0 0 / .065), 0 1px 3px oklch(0% 0 0 / .035);
@@ -84,7 +88,10 @@
   --glyph: 230, 230, 230;
   --signal: #c4c4c4;
   --signal-rgb: 196, 196, 196;
-  --success: #bdbdbd;
+  --destaque: #8ea6ff;
+  --destaque-rgb: 142, 166, 255;
+  --sobre-destaque: #121212;
+  --success: var(--destaque);
   --shadow-resting: 0 1px 2px oklch(0% 0 0 / .18);
   --shadow-raised: 0 8px 22px oklch(0% 0 0 / .22);
   --shadow-floating: 0 22px 55px oklch(0% 0 0 / .34);

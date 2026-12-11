@@ -25,7 +25,7 @@
 }
 .botao:active { transform: scale(.97); }
 .botao svg { width: 16px; height: 16px; flex: none; }
-.botao--primario { background: var(--foreground); border-color: var(--foreground); color: var(--background); }
+.botao--primario { background: var(--accent); border-color: var(--accent); color: var(--sobre-destaque); }
 .botao--secundario { background: var(--surface-raised); border-color: var(--border); }
 .botao--sm { min-height: var(--control-sm); padding: 0 12px; border-radius: calc(var(--radius-control) - 2px); }
 /* botões que flutuam sobre a cena */
