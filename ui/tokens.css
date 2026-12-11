@@ -1,8 +1,8 @@
 /* Fundação visual adaptada do Arc UI (https://uiarc.dev).
    MIT, Copyright (c) 2026 Elia Kuratli. Texto completo em ui/LICENCA-ARC.txt.
 
-   O tema Oceano (claro e escuro, em preto e branco) define só as cores de base; os tokens com os nomes do Arc são
-   derivados delas. --paper, --glyph e --signal-rgb também são lidos pela cena em canvas. */
+   O tema Oceano (claro e escuro, em preto e branco, com o cobalto como única cor de destaque) define só as cores de base; os tokens com os nomes do Arc são
+   derivados delas. --paper, --glyph, --signal-rgb e --destaque-rgb também são lidos pela cena em canvas. */
 
 :root {
   /* Oceano claro, em preto e branco: só cinzas, sem matiz */
@@ -97,7 +97,7 @@
   --shadow-floating: 0 22px 55px oklch(0% 0 0 / .34);
 }
 
-/* o perfil pessoal usa os mesmos cinzas: a única cor do site fica nos caranguejos do rodapé */
+/* o perfil pessoal usa os mesmos cinzas: além do cobalto, só os caranguejos do rodapé têm cor */
 
 @media (prefers-reduced-motion: reduce) {
   :root { --duration-spring: 0ms; }
