@@ -1,21 +1,21 @@
 /* Fundação visual adaptada do Arc UI (https://uiarc.dev).
    MIT, Copyright (c) 2026 Elia Kuratli. Texto completo em ui/LICENCA-ARC.txt.
 
-   O tema Oceano (claro e escuro) define só as cores de base; os tokens com os nomes do Arc são
+   O tema Oceano (claro e escuro, em preto e branco) define só as cores de base; os tokens com os nomes do Arc são
    derivados delas. --paper, --glyph e --signal-rgb também são lidos pela cena em canvas. */
 
 :root {
-  /* Oceano claro, sóbrio: cinza-gelo quase neutro, grafite e um azul-petróleo acinzentado */
-  --paper: #f5f6f6;
+  /* Oceano claro, em preto e branco: só cinzas, sem matiz */
+  --paper: #f5f5f5;
   --surface-solid: #ffffff;
-  --foreground: #1b2326;
-  --text-secondary: #4a5559;
-  --text-muted: #5c666a;
-  --border: #e1e5e6;
-  --glyph: 27, 35, 38;
-  --signal: #3d6466;
-  --signal-rgb: 61, 100, 102;
-  --success: #3f6b58;
+  --foreground: #171717;
+  --text-secondary: #4d4d4d;
+  --text-muted: #636363;
+  --border: #e3e3e3;
+  --glyph: 23, 23, 23;
+  --signal: #404040;
+  --signal-rgb: 64, 64, 64;
+  --success: #3d3d3d;
 
   /* superfícies */
   --background: var(--paper);
@@ -74,25 +74,23 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  /* Oceano escuro, sóbrio: grafite com um fio de azul e um verde-água apagado */
-  --paper: #111416;
-  --surface-solid: #181c1f;
-  --foreground: #e6e9ea;
-  --text-secondary: #aeb5b8;
-  --text-muted: #8f979b;
-  --border: #272c30;
-  --glyph: 222, 228, 230;
-  --signal: #8fb1ae;
-  --signal-rgb: 143, 177, 174;
-  --success: #8dbca2;
+  /* Oceano escuro, em preto e branco */
+  --paper: #121212;
+  --surface-solid: #1a1a1a;
+  --foreground: #ebebeb;
+  --text-secondary: #b3b3b3;
+  --text-muted: #939393;
+  --border: #2a2a2a;
+  --glyph: 230, 230, 230;
+  --signal: #c4c4c4;
+  --signal-rgb: 196, 196, 196;
+  --success: #bdbdbd;
   --shadow-resting: 0 1px 2px oklch(0% 0 0 / .18);
   --shadow-raised: 0 8px 22px oklch(0% 0 0 / .22);
   --shadow-floating: 0 22px 55px oklch(0% 0 0 / .34);
 }
 
-/* perfil pessoal: argila apagada */
-:root[data-perfil="pessoal"] { --signal: #8a5850; --signal-rgb: 138, 88, 80; }
-:root[data-theme="dark"][data-perfil="pessoal"] { --signal: #c9a39a; --signal-rgb: 201, 163, 154; }
+/* o perfil pessoal usa os mesmos cinzas: a única cor do site fica nos caranguejos do rodapé */
 
 @media (prefers-reduced-motion: reduce) {
   :root { --duration-spring: 0ms; }
