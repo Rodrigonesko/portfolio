@@ -7,7 +7,9 @@
  *   3. cardumes de peixes desenhados como traços, um por célula, que brilham em curvas fechadas;
  *   4. tubarões rasterizados célula a célula: blocos sombreados pela luz e caracteres mais densos na sombra,
  *      com uma espinha que ondula enquanto nadam;
- *   5. baleia, polvo, águas-vivas e caranguejos, em oceano-especies.js, sobre a mesma grade.
+ *   5. baleia, polvo, águas-vivas e caranguejos, em oceano-especies.js, sobre a mesma grade;
+ *   6. a água em si: a luz do sol dançando no fundo (cáusticas), neve marinha levada pela corrente
+ *      e a sombra de cada bicho no fundo, mais longe quanto mais raso ele nada.
  *
  * Cada bicho e cada cardume tem uma casa, um canto do mar escolhido longe dos outros, e muda de casa
  * de tempos em tempos; todos desviam uns dos outros e das bordas olhando à frente, para a cena não
@@ -51,6 +53,10 @@
   let mouse = { x: -1e4, y: -1e4, ativo: false, px: null, py: null };
   let pausado = false, visivel = true, loop = false, ultimo = 0, ativo = true, quadroN = 0;
   let fauna = null, alturaPagina = 0;
+  // luz do sol na água, neve marinha e ondas dos cliques
+  let causticas = null, particulas = [], ondas = [];
+  // enquanto não for null, pintar() só anota as células em vez de desenhar (para as sombras)
+  let coletor = null;
   // células de pele já desenhadas, guardadas numa folha só: copiar é bem mais barato que escrever o texto de novo
   const LADO_FOLHA = 1024;
   let folha = null, folhaCtx = null, selos = new Map(), ladoSelo = 0;
@@ -115,6 +121,124 @@
       const t = rastro; rastro = rastroTmp; rastroTmp = t;
     } else {
       for (let i = 0; i < rastro.length; i++) rastro[i] *= dec;
+    }
+  }
+
+  // ---------- água: luz do sol, neve marinha e ondas ----------
+  // Cáusticas: a luz que atravessa a superfície ondulada forma uma rede de linhas claras que
+  // dança no fundo. Duas ondas que se deformam uma à outra; as linhas ficam onde a soma passa
+  // perto de zero. Calculada a cada dois quadros e guardada em 4 níveis por célula.
+  function atualizarCausticas(t) {
+    if (!causticas || causticas.length !== cols * rows) causticas = new Uint8Array(cols * rows);
+    const k = t * 0.00042;
+    for (let r = 0; r < rows; r++) {
+      const y = r * C;
+      const dy = Math.sin(y * 0.021 - k * 0.7) * 1.7;
+      for (let c = 0; c < cols; c++) {
+        const x = c * C;
+        const n = Math.sin(x * 0.026 + k + dy) + Math.sin(y * 0.03 - k * 0.8 + Math.sin(x * 0.019 + k * 0.6) * 1.7);
+        const v = 1 - Math.abs(n) * 1.5;
+        causticas[r * cols + c] = v <= 0.45 ? 0 : Math.min(4, Math.ceil((v - 0.45) * 7.5));
+      }
+    }
+  }
+
+  function desenharCausticas() {
+    if (!causticas) return;
+    for (let nivel = 1; nivel <= 4; nivel++) {
+      const q = nivel / 4;
+      // no claro a luz clareia a célula; no escuro ela acende de leve
+      ctx.beginPath();
+      for (let i = 0; i < causticas.length; i++) {
+        if (causticas[i] !== nivel) continue;
+        const c = i % cols, r = (i / cols) | 0;
+        ctx.rect(c * C + 1, r * C + 1, C - 1, C - 1);
+      }
+      ctx.fillStyle = cores.escuro ? `rgba(${cores.glyph}, ${q * 0.028})` : `rgba(255, 255, 255, ${q * 0.5})`;
+      ctx.fill();
+      // e o ponto do meio da célula cresce, como um brilho
+      const tam = 1 + q * 0.8;
+      ctx.beginPath();
+      for (let i = 0; i < causticas.length; i++) {
+        if (causticas[i] !== nivel) continue;
+        const c = i % cols, r = (i / cols) | 0;
+        ctx.rect(c * C + C / 2 - tam / 2, r * C + C / 2 - tam / 2, tam, tam);
+      }
+      ctx.fillStyle = `rgba(${cores.glyph}, ${(cores.escuro ? 0.09 : 0.1) + q * 0.08})`;
+      ctx.fill();
+    }
+  }
+
+  // neve marinha: partículas que a corrente leva devagar e que os bichos empurram ao passar
+  function novasParticulas() {
+    particulas = [];
+    const n = Math.round((W * H) / (W < 720 ? 16000 : 20000));
+    for (let i = 0; i < n; i++) particulas.push({ x: rnd(0, W), y: rnd(0, H), z: rnd(0.35, 1), fase: rnd(0, TAU) });
+  }
+
+  function atualizarParticulas(dt, t) {
+    for (const p of particulas) {
+      // corrente: um campo suave que muda com o tempo
+      const a = Math.sin(p.x * 0.004 + t * 0.00011) * 1.6 + Math.cos(p.y * 0.005 - t * 0.00009) * 1.4 + p.fase * 0.15;
+      let vx = Math.cos(a) * 0.13 * p.z, vy = Math.sin(a) * 0.13 * p.z + 0.02;
+      for (const c of corpos) {
+        const dx = p.x - c.x, dy = p.y - c.y;
+        if (Math.abs(dx) > c.R || Math.abs(dy) > c.R) continue;
+        const d = Math.hypot(dx, dy);
+        if (d < c.R && d > 0.1) { const f = (1 - d / c.R) * 0.9; vx += (dx / d) * f; vy += (dy / d) * f; }
+      }
+      if (mouse.ativo) {
+        const dx = p.x - mouse.x, dy = p.y - mouse.y, d = Math.hypot(dx, dy);
+        if (d < 70 && d > 0.1) { const f = (1 - d / 70) * 1.2; vx += (dx / d) * f; vy += (dy / d) * f; }
+      }
+      p.x += vx * dt; p.y += vy * dt;
+      if (p.x < -10) p.x += W + 20; else if (p.x > W + 10) p.x -= W + 20;
+      if (p.y < -10) p.y += H + 20; else if (p.y > H + 10) p.y -= H + 20;
+    }
+  }
+
+  function desenharParticulas(t) {
+    for (const p of particulas) {
+      const c = Math.floor(p.x / C), r = Math.floor(p.y / C);
+      // piscam devagar, como algo que vira contra a luz
+      const brilho = 0.55 + 0.45 * Math.sin(t * 0.0012 + p.fase * 3);
+      ctx.fillStyle = `rgba(${cores.glyph}, ${(cores.escuro ? 0.22 : 0.26) * p.z * (0.5 + brilho * 0.5)})`;
+      ctx.fillText(p.z > 0.8 ? '·' : p.z > 0.55 ? '.' : '`', c * C + C / 2, r * C + C / 2 + 0.5);
+    }
+  }
+
+  // ondas de um clique: dois anéis que se abrem e somem
+  function atualizarOndas(dt) {
+    for (let i = ondas.length - 1; i >= 0; i--) {
+      ondas[i].idade += dt;
+      if (ondas[i].idade > 80) ondas.splice(i, 1);
+    }
+  }
+
+  function desenharOndas() {
+    for (const o of ondas) {
+      for (let anel = 0; anel < 2; anel++) {
+        const raio = (o.idade - anel * 9) * 3.1;
+        if (raio <= C) continue;
+        const f = clamp(o.idade / 80, 0, 1), a = (1 - f) * (1 - f) * (anel ? 0.65 : 1);
+        const passos = Math.ceil((TAU * raio) / (C * 0.7));
+        const vistas = new Set();
+        ctx.fillStyle = `rgba(${cores.destaque}, ${a * 0.22})`;
+        ctx.beginPath();
+        const pontos = [];
+        for (let i = 0; i < passos; i++) {
+          const ang = (i / passos) * TAU;
+          const c = Math.floor((o.x + Math.cos(ang) * raio) / C), r = Math.floor((o.y + Math.sin(ang) * raio) / C);
+          const chave = r * 4096 + c;
+          if (vistas.has(chave)) continue;
+          vistas.add(chave);
+          ctx.rect(c * C + 1, r * C + 1, C - 1, C - 1);
+          pontos.push(c, r);
+        }
+        ctx.fill();
+        ctx.fillStyle = `rgba(${cores.destaque}, ${a * 0.85})`;
+        for (let i = 0; i < pontos.length; i += 2) ctx.fillText(anel ? '·' : 'o', pontos[i] * C + C / 2, pontos[i + 1] * C + C / 2 + 0.5);
+      }
     }
   }
 
@@ -251,6 +375,8 @@
     for (let i = 0; i < n; i++) novaEscola(false);
     rastro = new Float32Array(cols * rows);
     rastroTmp = new Float32Array(cols * rows);
+    causticas = null; ondas = [];
+    novasParticulas();
   }
 
   // ---------- peixes ----------
@@ -526,11 +652,13 @@
 
   // uma célula de pele: bloco sombreado e caractere. tipo: 1 corpo, 2 borda, 3 nadadeira
   function pintar(c, r, tipo, luz, tick, ch) {
+    if (coletor) { coletor.push(c, r, tipo, luz, tick, ch); return; }
     const cintila = hash(c, r, tick) * 0.12 - 0.06;
     const escuro = clamp(1 - luz + cintila, 0, 1);
 
     // bloco de fundo da célula
-    const aBloco = cores.escuro ? 0.08 + luz * 0.4 : 0.05 + escuro * 0.34;
+    // no claro, até o lado iluminado tem um mínimo de preenchimento, para a silhueta não ficar furada
+    const aBloco = cores.escuro ? 0.08 + luz * 0.4 : 0.1 + escuro * 0.3;
 
     // caractere
     if (!ch) {
@@ -541,13 +669,46 @@
 
     const raro = tipo === 1 && hash(c, r, tick >> 2) > 0.985;
     const aTexto = raro ? 0.95 : cores.escuro ? 0.55 + luz * 0.4 : tipo === 2 ? 0.3 : 0.32 + escuro * 0.58;
-    const i = selo(ch, tipo === 2 ? aBloco * 0.45 : tipo === 3 ? aBloco * 0.7 : aBloco, aTexto, raro);
+    const i = selo(ch, tipo === 2 ? aBloco * 0.55 : tipo === 3 ? aBloco * 0.75 : aBloco, aTexto, raro);
     const porLinha = Math.floor(LADO_FOLHA / ladoSelo);
     ctx.drawImage(folha, (i % porLinha) * ladoSelo, Math.floor(i / porLinha) * ladoSelo, ladoSelo, ladoSelo, c * C, r * C, C, C);
   }
 
-  function desenharNadador(k, t, forma) {
+  // anota as células do corpo (para a sombra) e devolve a lista, sem desenhar
+  function coletar(fn) {
+    const lista = [];
+    coletor = lista;
+    try { fn(); } finally { coletor = null; }
+    return lista;
+  }
+  function pintarLista(l) {
+    for (let i = 0; i < l.length; i += 6) pintar(l[i], l[i + 1], l[i + 2], l[i + 3], l[i + 4], l[i + 5]);
+  }
+
+  // sombra no fundo do mar: o mesmo contorno, deslocado para baixo e para a direita (a luz vem
+  // do alto à esquerda). Quanto mais raso o bicho, mais longe a sombra cai.
+  function sombra(l, dx, dy, forca) {
+    if (!l || !l.length || forca <= 0) return;
+    const corpo = new Set();
+    for (let i = 0; i < l.length; i += 6) corpo.add(l[i + 1] * 4096 + l[i]);
+    ctx.beginPath();
+    for (let i = 0; i < l.length; i += 6) {
+      const c = l[i] + dx, r = l[i + 1] + dy;
+      if (corpo.has(r * 4096 + c)) continue;
+      ctx.rect(c * C + 1, r * C + 1, C - 1, C - 1);
+    }
+    ctx.fillStyle = cores.escuro ? `rgba(0, 0, 0, ${forca * 0.42})` : `rgba(${cores.glyph}, ${forca * 0.06})`;
+    ctx.fill();
+  }
+
+  function desenharNadador(k, t, forma, lista) {
     const P = espinhaOndulada(k, forma.onda);
+    if (lista) pintarLista(lista);
+    else corpoNadador(k, t, forma, P);
+    desenharOlhos(P, k.L, forma);
+  }
+
+  function corpoNadador(k, t, forma, P = espinhaOndulada(k, forma.onda)) {
     const L = k.L;
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     for (const p of P) { x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); }
@@ -609,8 +770,10 @@
         pintar(c, r, tipo, luz, tick, forma.marca(c, r, tipo, s, nn, hash));
       }
     }
+  }
 
-    // olhos
+  function desenharOlhos(P, L, forma) {
+    const meio = C / 2;
     const iO = Math.round(forma.olhoS * (P.length - 1));
     const o = P[iO], hwO = forma.meiaLargura(forma.olhoS) * L * forma.olhoAfasta;
     ctx.fillStyle = `rgb(${cores.signal})`;
@@ -625,6 +788,7 @@
     if (!grade.width || !grade.height) return; // janela ainda sem tamanho
     ctx.globalAlpha = 1;
     ctx.drawImage(grade, 0, 0, W, H);
+    desenharCausticas();
 
     // células acesas pelo rastro, na cor de destaque
     const sig = cores.destaque;
@@ -644,7 +808,15 @@
     ctx.font = `600 ${fs}px ${FONTE}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    // do mais fundo para o mais raso: baleia, polvo, peixes, águas-vivas, tubarões
+    desenharParticulas(t);
+
+    // primeiro as sombras de todos, no fundo; depois os corpos, do mais fundo para o mais raso:
+    // baleia, polvo, peixes, águas-vivas, tubarões
+    const corposTub = tubaroes.map(k => coletar(() => corpoNadador(k, t, TUBARAO)));
+    fauna.rasterizar(t);
+    fauna.sombras();
+    for (const l of corposTub) sombra(l, 2, 3, 1);
+
     fauna.desenharFundo(t);
     fauna.desenharMeio(t);
 
@@ -656,14 +828,21 @@
       const ch = a < Math.PI / 8 || a > (Math.PI * 7) / 8 ? '-' : a < (Math.PI * 3) / 8 ? '\\' : a < (Math.PI * 5) / 8 ? '|' : '/';
       const c = Math.floor(p.x / C), r = Math.floor(p.y / C);
       const brilha = p.curva > 0.09;
-      ctx.fillStyle = brilha
-        ? `rgba(${sig}, 1)`
-        : `rgba(${cores.glyph}, ${(cores.escuro ? 0.55 : 0.5) * p.tom + p.alarme * 0.25})`;
+      const forca = (cores.escuro ? 0.7 : 0.66) * p.tom + p.alarme * 0.25;
+      // a cauda: um ponto apagado na célula de trás
+      const v = Math.hypot(p.vx, p.vy) || 1;
+      const cc = Math.floor((p.x - (p.vx / v) * C) / C), rc = Math.floor((p.y - (p.vy / v) * C) / C);
+      if (cc !== c || rc !== r) {
+        ctx.fillStyle = `rgba(${cores.glyph}, ${forca * 0.35})`;
+        ctx.fillText('·', cc * C + meio, rc * C + meio + 0.5);
+      }
+      ctx.fillStyle = brilha ? `rgba(${sig}, 1)` : `rgba(${cores.glyph}, ${forca})`;
       ctx.fillText(brilha && p.curva > 0.18 ? '*' : ch, c * C + meio, r * C + meio + 0.5);
     }
 
     fauna.desenharFrente(t);
-    for (const k of tubaroes) desenharNadador(k, t, TUBARAO);
+    tubaroes.forEach((k, i) => desenharNadador(k, t, TUBARAO, corposTub[i]));
+    desenharOndas();
     fauna.desenharCaranguejos(t);
     ctx.textAlign = 'start';
     ctx.textBaseline = 'alphabetic';
@@ -686,6 +865,9 @@
     atualizarTubaroes(dt, t);
     fauna.atualizar(dt, t);
     atualizarRastro(dt);
+    atualizarParticulas(dt, t);
+    atualizarOndas(dt);
+    if (quadroN % 2 === 0 || !causticas) atualizarCausticas(t);
   }
 
   function quadro(t) {
@@ -732,6 +914,7 @@
       depositar(x + Math.cos(a) * C * 3, y + Math.sin(a) * C * 3, 0.4);
     }
     depositar(x, y, 1.2);
+    ondas.push({ x, y, idade: 0 });
     for (const p of peixes) {
       const dx = p.x - x, dy = p.y - y, d = Math.hypot(dx, dy);
       if (d < 220 && d > 0.1) { const f = (1 - d / 220) * 4; p.vx += (dx / d) * f; p.vy += (dy / d) * f; p.alarme = 1; }
@@ -758,7 +941,8 @@
       get C() { return C; }, get fs() { return fs; }, get cols() { return cols; }, get rows() { return rows; },
       get cores() { return cores; }, get mouse() { return mouse; }, get quadro() { return quadroN; },
       get chao() { return alturaPagina - scrollY; },
-      fonte: FONTE, hash, depositar, pintar, novoNadador, seguirEspinha, desenharNadador,
+      fonte: FONTE, hash, depositar, pintar, novoNadador, seguirEspinha, desenharNadador, corpoNadador,
+      coletar, pintarLista, sombra,
       reservar, pontoLivre, mudarCasa, rumo,
     });
     popular();

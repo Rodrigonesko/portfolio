@@ -277,8 +277,8 @@
       }
     }
 
-    function desenharPolvo(k, t) {
-      const { C, cols, rows, ctx, cores } = meio;
+    function corpoPolvo(k, t) {
+      const { C, cols, rows } = meio;
       const L = k.L, fx = Math.cos(k.dir), fy = Math.sin(k.dir);
       // manto: um ovo à frente da cabeça, que afina ao apertar
       const a = L * 0.27 * (1 + k.aperto * 0.1), b = L * 0.205 * (1 - k.aperto * 0.18);
@@ -336,8 +336,11 @@
           pintar(c, r, elo >= 7 ? 3 : tipo, luz, tick, ch);
         }
       }
+    }
 
-      // olhos
+    function olhosPolvo(k) {
+      const { C, ctx, cores } = meio;
+      const L = k.L, fx = Math.cos(k.dir), fy = Math.sin(k.dir);
       ctx.fillStyle = `rgb(${cores.signal})`;
       for (const lado of [1, -1]) {
         const ox = k.x + fx * L * 0.03 - fy * L * 0.085 * lado, oy = k.y + fy * L * 0.03 + fx * L * 0.085 * lado;
@@ -640,20 +643,33 @@
         atualizarAguas(dt, t);
         atualizarCaranguejos(dt, t);
       },
+      // anota as células de cada corpo uma vez por quadro: servem à sombra e ao desenho
+      rasterizar(t) {
+        for (const k of baleias) k.cel = meio.coletar(() => meio.corpoNadador(k, t, BALEIA));
+        for (const k of polvos) k.cel = meio.coletar(() => corpoPolvo(k, t));
+      },
+      // a baleia mergulha: quanto mais funda, mais perto do chão e mais fraca a sombra
+      sombras() {
+        for (const k of baleias) {
+          const d = Math.round(1 + (1 - k.prof) * 2);
+          meio.sombra(k.cel, d, d + 1, 1 - k.prof * 0.45);
+        }
+        for (const k of polvos) meio.sombra(k.cel, 1, 2, 1);
+      },
       // a baleia passa no fundo, por baixo de todos
       desenharFundo(t) {
         const { ctx, cores } = meio;
         // quanto mais funda, mais apagada
         for (const k of baleias) {
           ctx.globalAlpha = (cores.escuro ? 0.88 : 0.8) * (1 - k.prof * 0.6);
-          meio.desenharNadador(k, t, BALEIA);
+          meio.desenharNadador(k, t, BALEIA, k.cel);
         }
         ctx.globalAlpha = 1;
         desenharSopro();
       },
       desenharMeio(t) {
         desenharTinta();
-        for (const k of polvos) desenharPolvo(k, t);
+        for (const k of polvos) { meio.pintarLista(k.cel); olhosPolvo(k); }
       },
       desenharFrente(t) {
         for (const j of aguas) desenharAgua(j, t);
