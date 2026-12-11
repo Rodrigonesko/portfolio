@@ -71,8 +71,7 @@
 
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return;
-    if (menuCena.aberto) menuCena.fechar(true);
-    else if (root.hasAttribute('data-so-arte')) mostrarSoArte(false);
+    if (root.hasAttribute('data-so-arte')) mostrarSoArte(false);
   });
 
   // componentes de conteúdo
