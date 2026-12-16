@@ -15,7 +15,7 @@ Dois públicos com o mesmo peso:
 
 ## Product Purpose
 
-Portfólio pessoal de Rodrigo Onesko Dias, desenvolvedor full stack (JavaScript e TypeScript) e administrador de TI na LPL Seguros. Serve para conseguir tanto vagas quanto trabalhos por fora. O sucesso é o visitante entender o que Rodrigo faz e entrar em contato.
+Portfólio pessoal de Rodrigo Onesko Dias, desenvolvedor Full Stack e administrador de TI na LPL Assessoria em Seguros, estudante de Engenharia da Computação. Áreas: infraestrutura, automação e inteligência artificial. Serve para conseguir tanto vagas quanto trabalhos por fora. O sucesso é o visitante entender o que Rodrigo faz e entrar em contato.
 
 ## Positioning
 
@@ -24,7 +24,7 @@ Código mais operação: Rodrigo desenvolve o software e também administra a in
 ## Operating Context
 
 - Site de página única em português (pt-BR).
-- **Perfil Profissional** (padrão): sobre, contribuições no GitHub, experiência, formação, projetos, stack e contato.
+- **Perfil Profissional** (padrão): sobre (com quatro números de destaque), experiência, projetos (com estudo de caso em diálogo), contribuições no GitHub, stack, formação e contato.
 - **Perfil Pessoal**: sobre, interesses, "agora", criações e contato. Pode ser aberto direto pelo link `?perfil=pessoal`.
 - Um único tema, **Oceano**, com versão clara e escura e uma cena animada no fundo. Os temas Dossel e Matcha foram retirados.
 
@@ -48,7 +48,12 @@ Precisam ser preservados em qualquer trabalho de design:
 
 Real:
 
-- Nome, cargo atual (Administrador de TI na LPL Seguros, desde 2024).
+Fornecido por Rodrigo em dezembro de 2026:
+
+- Nome, título ("Desenvolvedor Full Stack | Infraestrutura, Automação e Inteligência Artificial") e a apresentação do hero.
+- Experiência: Administrador de TI e Desenvolvedor Full Stack na LPL Assessoria em Seguros (fev 2022 até hoje) e Analista de Suporte na Quality (jan a jul 2021). Um texto anterior dizia "desde 2024" na LPL; prevalece 2022.
+- Seis projetos profissionais da LPL (internos e confidenciais, por isso mostrados com ilustrações ASCII, sem telas reais) e o estudo de caso do agendamento com IA.
+- Stack em seis categorias e a formação: Engenharia da Computação na UNINTER, em andamento, mais a linha de estudos contínuos.
 - Perfil no GitHub: https://github.com/Rodrigonesko (alimenta o mapa de contribuições).
 - Este próprio portfólio, como projeto com código e a cena do Oceano funcionando.
 
@@ -57,13 +62,13 @@ Ainda provisório no site. Não tratar como fato nem completar com dados inventa
 - E-mail (`seu-email@exemplo.com`), LinkedIn e Instagram (`SEU-USUARIO`).
 - Cidade e estado.
 - Foto (aparece o monograma "RO").
-- Experiência anterior (empresa e datas `20XX`).
-- Formação e certificações.
+- Os quatro números do hero (4+, 400+, 8+, Full cycle): sugeridos, ainda a validar e a confirmar se podem ser divulgados.
+- Certificações (ainda nenhuma no site).
+- Estudos de caso dos outros cinco projetos.
 - Conteúdo de Interesses e de Agora.
 - Links dos projetos (`#`) e os projetos pessoais sem nome.
-- Os três projetos profissionais descritos no site são marcados no código como exemplos a substituir.
 
-Não há depoimentos, clientes citados, métricas nem estudos de caso.
+Não há depoimentos nem clientes citados.
 
 ## Product Principles
 

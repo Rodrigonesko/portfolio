@@ -199,6 +199,21 @@
 .dialogo__fechar { position: absolute; top: 12px; right: 12px; width: 36px; padding: 0; border-radius: var(--radius-pill); }
 :root:has(dialog[open]) { overflow: hidden; }
 
+/* estudo de caso: o diálogo mais largo, com a ilustração no topo e o texto em blocos */
+.dialogo--estudo { width: min(calc(100vw - 32px), 40rem); }
+.estudo__midia { display: grid; place-items: center; padding: 28px 16px; border-bottom: 1px solid var(--border); background: var(--surface-muted); }
+.estudo__midia pre { margin: 0; color: var(--accent-strong); font: 500 clamp(.625rem, 2.2vw, .8125rem)/1.3 var(--font-mono); }
+.dialogo__corpo.estudo { padding: 28px 28px 32px; }
+.estudo .estudo__rotulo { margin: 0 0 8px; color: var(--text-muted); font: 500 var(--text-xs)/1.4 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; }
+.estudo h2 { margin-bottom: 14px; font-size: var(--text-2xl); letter-spacing: -.025em; text-wrap: balance; }
+.estudo > .selos { margin-bottom: 8px; }
+.estudo h3 { margin: 24px 0 6px; font: 600 var(--text-base)/1.4 var(--font-display); }
+.estudo p { margin: 0; }
+.estudo ul:not(.selos) { margin: 0; padding-left: 20px; color: var(--text-secondary); }
+.estudo ul:not(.selos) li + li { margin-top: 4px; }
+.estudo ul:not(.selos) li::marker { color: var(--text-muted); }
+.estudo .estudo__stack { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--border); color: var(--text-muted); font: 500 var(--text-sm)/1.5 var(--font-mono); }
+
 /* ---------- linha do tempo ---------- */
 .tempo { list-style: none; margin: 0; padding: 10px; }
 .tempo__item { position: relative; padding-left: 44px; }
@@ -259,7 +274,7 @@
 .lista dd { margin: 0; color: var(--text-secondary); }
 .lista__linha--datada { grid-template-columns: 1fr auto; }
 .lista__linha--datada p { margin: 2px 0 0; color: var(--text-secondary); font-size: var(--text-sm); }
-.lista__linha--datada time { color: var(--text-muted); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.lista__linha--datada :is(time, .lista__quando) { color: var(--text-muted); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
 
 /* ---------- fluxo: três etapas ligadas ---------- */
 .fluxo { padding: 24px 24px 28px; }

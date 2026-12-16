@@ -115,16 +115,28 @@ h2 { margin: 0 0 8px; font: 600 var(--text-3xl)/1.12 var(--font-display); letter
 .cargo { max-width: 32ch; margin: 0 0 12px; font: 500 var(--text-xl)/1.35 var(--font-display); letter-spacing: -.018em; text-wrap: balance; }
 .cargo[data-so="pessoal"] { max-width: 44ch; color: var(--text-secondary); font-weight: 400; }
 .cargo strong { color: var(--foreground); font-weight: 600; }
+.cargo--pro { max-width: 40ch; }
+.cargo__areas { display: block; margin-top: 2px; color: var(--text-secondary); font-weight: 400; font-size: var(--text-lg); letter-spacing: -.01em; }
 .prova { max-width: 54ch; margin: 0; font-size: var(--text-lg); }
 .prova strong { font-weight: 600; }
 
 .hero-detalhes { margin-top: 24px; }
 .hero-detalhes .selo { margin: 0 0 16px; }
 .bio { max-width: 60ch; margin: 0 0 24px; color: var(--text-secondary); }
+.bio p { margin: 0; }
+.bio p + p { margin-top: 12px; }
 
 .acoes { display: flex; flex-wrap: wrap; gap: 8px; }
 
-.hero > .fluxo, .hero > .ilustrado { margin-top: 48px; }
+.hero > .fluxo, .hero > .ilustrado, .hero > .numeros { margin-top: 48px; }
+.hero > .numeros ~ .ilustrado { margin-top: 16px; }
+
+/* ---------- números: quatro indicadores em uma faixa ---------- */
+.numeros { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 0; }
+.numeros > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 6px; padding: 22px 24px; }
+.numeros > div + div { border-left: 1px solid var(--border); }
+.numeros dd { margin: 0; font: 600 var(--text-2xl)/1.1 var(--font-display); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.numeros dt { color: var(--text-secondary); font-size: var(--text-sm); line-height: 1.4; }
 
 /* ---------- projetos ---------- */
 /* um em destaque e os outros em três colunas; com outro número de projetos, ajuste o 3 */
@@ -142,7 +154,7 @@ h2 { margin: 0 0 8px; font: 600 var(--text-3xl)/1.12 var(--font-display); letter
 
 /* ---------- stack: lista solta, sem caixa, para variar o ritmo da página ---------- */
 .lista.lista--solta { padding: 0; }
-.lista--solta .lista__linha { padding: 16px 0; }
+.lista--solta .lista__linha { grid-template-columns: 200px 1fr; padding: 16px 0; }
 .lista--solta .lista__linha:first-child { padding-top: 4px; }
 
 /* ---------- mapa do GitHub ---------- */
@@ -236,6 +248,10 @@ footer p { pointer-events: auto; }
   .hero .avatar { width: 44px; font-size: var(--text-base); }
   section + section { margin-top: 72px; }
   .projetos, .interesses { grid-template-columns: 1fr; }
+  .numeros { grid-template-columns: 1fr 1fr; }
+  .numeros > div { padding: 18px 20px; }
+  .numeros > div:nth-child(odd) { border-left: 0; }
+  .numeros > div:nth-child(n + 3) { border-top: 1px solid var(--border); }
   .lista { padding-inline: 20px; }
   .lista__linha:not(.lista__linha--datada) { grid-template-columns: 1fr; }
   .lista__linha--datada { grid-template-columns: 1fr; }
